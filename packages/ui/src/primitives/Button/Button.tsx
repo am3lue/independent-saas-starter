@@ -4,7 +4,10 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@minza/shared';
 
 const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all duration-200 ' +
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ' +
+  'disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] ' +
+  'touch-manipulation',
   {
     variants: {
       variant: {
@@ -14,13 +17,13 @@ const buttonVariants = cva(
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         link: 'text-primary underline-offset-4 hover:underline',
-        success: 'bg-success-600 text-white hover:bg-success-700 shadow-sm',
+        success: 'bg-success text-success-foreground hover:bg-success-hover shadow-sm',
       },
       size: {
-        default: 'h-10 px-4 py-2',
-        sm: 'h-9 rounded-md px-3 text-xs',
-        lg: 'h-11 rounded-md px-8 text-base',
-        xl: 'h-12 rounded-lg px-10 text-lg',
+        default: 'h-10 px-4 py-2 min-w-[44px]',
+        sm: 'h-9 rounded-md px-3 text-xs min-w-[40px]',
+        lg: 'h-11 rounded-md px-8 text-base min-w-[48px]',
+        xl: 'h-12 rounded-lg px-10 text-lg min-w-[52px]',
         icon: 'h-10 w-10',
       },
     },
@@ -41,12 +44,15 @@ export interface ButtonProps
 const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, loading = false, children, disabled, ...props }, ref) => {
     const Comp = asChild ? Slot : 'button';
+    const isDisabled = disabled || loading;
+    
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
-        disabled={disabled || loading}
+        disabled={isDisabled}
         aria-busy={loading}
+        aria-disabled={isDisabled}
         {...props}
       >
         {loading && (
@@ -56,6 +62,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             fill="none"
             viewBox="0 0 24 24"
             aria-hidden="true"
+            aria-label="Loading"
           >
             <circle
               className="opacity-25"

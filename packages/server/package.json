@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
+    "build:vercel": "esbuild src/index.ts --bundle --platform=node --target=node20 --outfile=dist/index.js --external:@node-rs/argon2",
     "start": "node dist/index.js",
     "lint": "eslint src --ext .ts",
     "typecheck": "tsc --noEmit"
@@ -14,6 +15,8 @@
   "dependencies": {
     "@libsql/client": "^0.6.0",
     "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "drizzle-orm": "^0.30.0",
     "express": "^4.19.0",
     "express-async-handler": "^1.2.0",
     "@minza/database": "workspace:*",

@@ -8,7 +8,7 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className, label, error, hint, id, ...props }, ref) => {
+  ({ className, label, error, hint, id, type = 'text', autoComplete, ...props }, ref) => {
     const inputId = id || label?.toLowerCase().replace(/\s+/g, '-');
     const errorId = `${inputId}-error`;
     const hintId = `${inputId}-hint`;
@@ -23,6 +23,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         <input
           ref={ref}
           id={inputId}
+          type={type}
+          autoComplete={autoComplete}
           className={cn(
             'flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background',
             'file:border-0 file:bg-transparent file:text-sm file:font-medium',
@@ -30,15 +32,18 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
             'disabled:cursor-not-allowed disabled:opacity-50',
             'aria-invalid:focus-visible:ring-destructive',
+            'transition-colors duration-200',
+            'min-h-[44px]', // Mobile touch target
             error && 'border-destructive focus-visible:ring-destructive',
             className
           )}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
+          aria-required={props.required}
           {...props}
         />
         {error && (
-          <p id={errorId} className="mt-1.5 text-sm text-destructive" role="alert">
+          <p id={errorId} className="mt-1.5 text-sm text-destructive" role="alert" aria-live="polite">
             {error}
           </p>
         )}
@@ -81,15 +86,19 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
             'disabled:cursor-not-allowed disabled:opacity-50',
             'aria-invalid:focus-visible:ring-destructive',
+            'transition-colors duration-200',
+            'resize-y',
+            'min-h-[44px]', // Mobile touch target
             error && 'border-destructive focus-visible:ring-destructive',
             className
           )}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? errorId : hint ? hintId : undefined}
+          aria-required={props.required}
           {...props}
         />
         {error && (
-          <p id={errorId} className="mt-1.5 text-sm text-destructive" role="alert">
+          <p id={errorId} className="mt-1.5 text-sm text-destructive" role="alert" aria-live="polite">
             {error}
           </p>
         )}

@@ -4,6 +4,7 @@ import * as ToastPrimitives from '@radix-ui/react-toast';
 import { X, CheckCircle, AlertCircle, Info } from 'lucide-react';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@minza/shared';
+import React from 'react';
 
 const ToastProvider = ToastPrimitives.Provider;
 
@@ -18,14 +19,18 @@ const ToastViewport = ({ className, ...props }: React.ComponentPropsWithoutRef<t
 );
 
 const toastVariants = cva(
-  'group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border p-6 pr-8 shadow-lg transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full',
+  'group pointer-events-auto relative flex w-full items-center justify-between space-x-4 overflow-hidden rounded-md border p-6 pr-8 shadow-lg ' +
+  'transition-all data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-[var(--radix-toast-swipe-end-x)] ' +
+  'data-[swipe=move]:translate-x-[var(--radix-toast-swipe-move-x)] data-[swipe=move]:transition-none ' +
+  'data-[state=open]:animate-in data-[state=closed]:animate-out data-[swipe=end]:animate-out ' +
+  'data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full',
   {
     variants: {
       variant: {
         default: 'border-border bg-background text-foreground',
         destructive: 'destructive group border-destructive bg-destructive text-destructive-foreground',
-        success: 'border-success-500 bg-success-50 text-success-900 dark:bg-success-900/20 dark:text-success-100',
-        warning: 'border-warning-500 bg-warning-50 text-warning-900 dark:bg-warning-900/20 dark:text-warning-100',
+        success: 'border-success bg-success/10 text-success-foreground dark:bg-success/20',
+        warning: 'border-warning bg-warning/10 text-warning-foreground dark:bg-warning/20',
       },
     },
     defaultVariants: {
@@ -39,11 +44,11 @@ const Toast = ({ className, variant, ...props }: React.ComponentPropsWithoutRef<
 );
 
 const ToastAction = ({ className, ...props }: React.ComponentPropsWithoutRef<typeof ToastPrimitives.Action>) => (
-  <ToastPrimitives.Action className={cn('inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium ring-offset-background transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted/40 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive', className)} {...props} />
+  <ToastPrimitives.Action className={cn('inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium ring-offset-background transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted/40 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus-visible:ring-destructive', className)} {...props} />
 );
 
 const ToastClose = ({ className, ...props }: React.ComponentPropsWithoutRef<typeof ToastPrimitives.Close>) => (
-  <ToastPrimitives.Close className={cn('absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 group-hover:opacity-100 group-[.destructive]:text-red-300 group-[.destructive]:hover:text-red-50 group-[.destructive]:focus:ring-red-400 group-[.destructive]:focus:ring-offset-red-600', className)} toast-close="">{props.children}</ToastPrimitives.Close>
+  <ToastPrimitives.Close className={cn('absolute right-2 top-2 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 group-hover:opacity-100 group-[.destructive]:text-red-300 group-[.destructive]:hover:text-red-50 group-[.destructive]:focus-visible:ring-red-400 group-[.destructive]:focus-visible:ring-offset-red-600', className)} toast-close="">{props.children}</ToastPrimitives.Close>
 );
 
 const ToastTitle = ({ className, ...props }: React.ComponentPropsWithoutRef<typeof ToastPrimitives.Title>) => (
@@ -142,7 +147,5 @@ function useToast() {
   
   return { toast, dismiss, toasts: toastStore.toasts };
 }
-
-import React from 'react';
 
 export { useToast, Toast, ToastAction, ToastClose, ToastTitle, ToastDescription };

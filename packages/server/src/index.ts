@@ -3,7 +3,7 @@ config({ path: '../../.env' });
 
 import express from 'express';
 import cors from 'cors';
-import { createClient } from '@libsql/client';
+import { createClient } from '@libsql/client/http';
 import { drizzle } from 'drizzle-orm/libsql';
 import { hashPassword, verifyPassword } from '@minza/security';
 import { createAccessToken, verifyAccessToken, verifyRefreshToken, createRefreshToken } from '@minza/security';
@@ -23,7 +23,7 @@ const schema = {
   ...learningSchema,
 };
 
-const app = express();
+export const app = express();
 const PORT = process.env.PORT || 3000;
 
 const url = process.env.TURSO_DATABASE_URL || 'file:/home/blue/Desktop/independent-saas-starter/packages/database/local.db';
@@ -314,8 +314,11 @@ app.post('/api/v1/auth/logout', authenticate, async (req: AuthRequest, res) => {
   res.json({ success: true, message: 'Logged out' });
 });
 
-// Initialize JWT keys and start server
-initializeJwtKeys().then(() => {
+// Initialize JWT keys, then register routes. `appReady` is awaited by the
+// Vercel serverless entrypoint before it hands a request to Express.
+export const appReady = initializeJwtKeys().catch((err) => {
+  console.error('Failed to initialize JWT keys, continuing with fallback:', err.message);
+}).then(() => {
   // ============================================================================
   // CLIENTS (CRM)
   // ============================================================================
@@ -592,12 +595,9 @@ initializeJwtKeys().then(() => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
   });
 
-  app.listen(PORT, () => {
-    console.log(`🚀 MINZA API server running on http://localhost:${PORT}`);
-  });
-}).catch((err) => {
-  console.error('Failed to initialize JWT keys, starting server anyway:', err.message);
-  app.listen(PORT, () => {
-    console.log(`🚀 MINZA API server running on http://localhost:${PORT}`);
-  });
+  if (!process.env.VERCEL) {
+    app.listen(PORT, () => {
+      console.log(`🚀 MINZA API server running on http://localhost:${PORT}`);
+    });
+  }
 });

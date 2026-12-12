@@ -92,11 +92,15 @@ function AppShell({ children }: { children: React.ReactNode }) {
   const isAdmin = roles.some(r => ['super_admin', 'admin'].includes(r));
   
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      <div className="flex">
+      <div className="flex flex-1 overflow-hidden">
         <Sidebar isAdmin={isAdmin} />
-        <main className="flex-1 min-w-0 lg:ml-64">
+        <main 
+          id="main-content" 
+          className="flex-1 min-w-0 lg:ml-64 overflow-y-auto"
+          tabIndex={-1}
+        >
           <div className="p-4 md:p-6 lg:p-8 animate-in">
             {children}
           </div>

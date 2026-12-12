@@ -36,11 +36,11 @@ export function Card({
   className?: string;
 }) {
   return (
-    <section className={cn('rounded-lg border border-border bg-card text-card-foreground shadow-sm', className)}>
+    <section className={cn('rounded-xl border border-border bg-card text-card-foreground shadow-sm', className)}>
       {(title || actions) && (
         <header className="flex flex-col gap-2 border-b border-border p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            {title && <h2 className="text-base font-semibold">{title}</h2>}
+            {title && <h2 className="text-base font-semibold text-foreground">{title}</h2>}
             {description && <p className="text-sm text-muted-foreground">{description}</p>}
           </div>
           {actions}
@@ -53,7 +53,7 @@ export function Card({
 
 export function StatCard({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+    <div className="rounded-xl border border-border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
       <p className="text-sm font-medium text-muted-foreground">{label}</p>
       <p className="mt-2 text-2xl font-bold text-foreground tabular-nums">{value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
@@ -63,10 +63,10 @@ export function StatCard({ label, value, hint }: { label: string; value: ReactNo
 
 const toneClasses: Record<string, string> = {
   default: 'bg-muted text-muted-foreground',
-  success: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300',
-  warning: 'bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300',
-  danger: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300',
-  info: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300',
+  success: 'bg-success/10 text-success dark:bg-success/20',
+  warning: 'bg-warning/10 text-warning dark:bg-warning/20',
+  danger: 'bg-destructive/10 text-destructive dark:bg-destructive/20',
+  info: 'bg-info/10 text-info dark:bg-info/20',
 };
 
 export function Badge({ children, tone = 'default' }: { children: ReactNode; tone?: keyof typeof toneClasses }) {
@@ -87,7 +87,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border px-6 py-12 text-center">
       <p className="text-sm font-medium text-foreground">{title}</p>
       {description && <p className="max-w-md text-sm text-muted-foreground">{description}</p>}
       {action && <div className="mt-2">{action}</div>}
@@ -97,7 +97,15 @@ export function EmptyState({
 
 export function ErrorNote({ message }: { message: string }) {
   return (
-    <div role="alert" className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900 dark:bg-red-900/20 dark:text-red-300">
+    <div role="alert" className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive dark:bg-destructive/20">
+      {message}
+    </div>
+  );
+}
+
+export function SuccessNote({ message }: { message: string }) {
+  return (
+    <div role="status" className="rounded-md border border-success/30 bg-success/10 px-4 py-3 text-sm text-success dark:bg-success/20">
       {message}
     </div>
   );
@@ -112,7 +120,7 @@ export function DataTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-left text-sm">
+      <table className="w-full border-collapse text-left text-sm" role="table">
         <thead>
           <tr className="border-b border-border">
             {columns.map((c) => (
@@ -139,7 +147,7 @@ export function DetailRow({ label, children }: { label: string; children: ReactN
 
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+    <Link to={to} className="inline-flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded">
       ← {children}
     </Link>
   );
@@ -154,5 +162,59 @@ export function ComingSoon({ feature }: { feature: string }) {
         control are in place; the backend endpoints for this area are not yet implemented.
       </p>
     </Card>
+  );
+}
+
+/** Skeleton loader for content placeholders */
+export function Skeleton({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        'animate-pulse rounded bg-muted',
+        className
+      )}
+      aria-hidden="true"
+    />
+  );
+}
+
+export function SkeletonCard({ className }: { className?: string }) {
+  return (
+    <div className={cn('rounded-xl border border-border bg-card p-4 shadow-sm', className)}>
+      <div className="space-y-3">
+        <Skeleton className="h-4 w-3/4" />
+        <Skeleton className="h-4 w-1/2" />
+        <Skeleton className="h-4 w-1/3" />
+      </div>
+    </div>
+  );
+}
+
+export function SkeletonTable({ rows = 5, columns = 4 }: { rows?: number; columns?: number }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr className="border-b border-border">
+            {Array.from({ length: columns }).map((_, i) => (
+              <th key={i} scope="col" className="whitespace-nowrap px-3 py-2">
+                <Skeleton className="h-4 w-20" />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border">
+          {Array.from({ length: rows }).map((_, rowIndex) => (
+            <tr key={rowIndex} className="hover:bg-muted/40">
+              {Array.from({ length: columns }).map((_, colIndex) => (
+                <td key={colIndex} className="px-3 py-2">
+                  <Skeleton className="h-4 w-24" />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
