@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { Toaster } from '@minza/ui/components/feedback/Toast';
+import { Toaster } from '@minza/ui/primitives/Toast';
 import { ThemeProvider } from '@minza/ui/theme/ThemeProvider';
 import App from './App';
 import './index.css';
