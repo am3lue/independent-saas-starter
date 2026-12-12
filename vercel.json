@@ -1,10 +1,9 @@
 {
-  "buildCommand": "pnpm --filter web build",
+  "buildCommand": "pnpm --filter @minza/web build",
+  "installCommand": "pnpm install",
   "outputDirectory": "apps/web/dist",
   "framework": "vite",
-  "functions": {
-    "api/**/*.ts": {
-      "maxDuration": 10
-    }
-  }
+  "rewrites": [
+    { "source": "/((?!assets/).*)", "destination": "/index.html" }
+  ]
 }

@@ -1,29 +1,47 @@
-import { useAuth } from '@minza/auth';
 import { useParams } from 'react-router-dom';
-import { Container, Card, Typography, Button } from '@minza/ui/primitives';
+import { api } from '@minza/api-client';
+import { Badge, BackLink, Card, DetailRow, ErrorNote, PageHeader } from '../../components/Page';
+import { formatDate, useApi } from '../../lib/use-api';
+
+interface Client {
+  id: string;
+  clientId: string;
+  companyName?: string | null;
+  status: string;
+  source?: string | null;
+  taxId?: string | null;
+  internalNotes?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
 
 export function ClientDetail() {
-  const { user } = useAuth();
   const { id } = useParams();
-  const navigate = useNavigate();
-
-  if (isLoading) return null;
+  const { data, loading, error } = useApi<Client>(() => api.clients.get(id!), [id]);
 
   return (
-    <Container py="6">
-      <Card py="4">
-        <Typography h2>Client Detail</Typography>
-        <p className="text-muted-foreground">
-          Client ID: {id || 'N/A'}
-        </p>
-        <p className="text-muted-foreground">
-          User: {user?.email || 'N/A'}
-        </p>
-      </Card>
-      
-      <Button onClick={() => navigate('/app/clients')} mt="2">
-        Back to Clients
-      </Button>
-    </Container>
+    <div className="max-w-3xl">
+      <BackLink to="/app/clients">Clients</BackLink>
+      <div className="mt-3">
+        <PageHeader title={data?.companyName || 'Client detail'} description={data ? `Client ID ${data.clientId}` : undefined} />
+      </div>
+
+      {error && <ErrorNote message={error} />}
+      {loading && <p className="text-sm text-muted-foreground">Loading client…</p>}
+
+      {data && (
+        <Card>
+          <dl>
+            <DetailRow label="Status"><Badge tone={data.status === 'active' ? 'success' : 'warning'}>{data.status}</Badge></DetailRow>
+            <DetailRow label="Client ID"><span className="font-mono text-xs">{data.clientId}</span></DetailRow>
+            <DetailRow label="Source">{data.source || '—'}</DetailRow>
+            <DetailRow label="Tax ID">{data.taxId || '—'}</DetailRow>
+            <DetailRow label="Internal notes">{data.internalNotes || '—'}</DetailRow>
+            <DetailRow label="Created">{formatDate(data.createdAt)}</DetailRow>
+            <DetailRow label="Updated">{formatDate(data.updatedAt)}</DetailRow>
+          </dl>
+        </Card>
+      )}
+    </div>
   );
 }

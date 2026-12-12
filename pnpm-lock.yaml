@@ -353,6 +353,9 @@ importers:
       tailwind-merge:
         specifier: ^2.2.0
         version: 2.6.2
+      ulid:
+        specifier: ^2.3.0
+        version: 2.4.0
       zod:
         specifier: ^3.22.0
         version: 3.25.76
@@ -385,6 +388,9 @@ importers:
 
   packages/ui:
     dependencies:
+      '@minza/auth':
+        specifier: workspace:*
+        version: link:../auth
       '@minza/shared':
         specifier: workspace:*
         version: link:../shared
@@ -457,6 +463,9 @@ importers:
       react-dom:
         specifier: ^18.2.0
         version: 18.3.1(react@18.3.1)
+      react-router-dom:
+        specifier: ^6.22.0
+        version: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       tailwind-merge:
         specifier: ^2.2.0
         version: 2.6.2

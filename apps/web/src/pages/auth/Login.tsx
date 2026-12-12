@@ -1,94 +1,85 @@
 import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@minza/auth';
-import { useNavigate } from 'react-router-dom';
 import { Input } from '@minza/ui/primitives/Input';
 import { Button } from '@minza/ui/primitives/Button';
-import { Toaster } from '@minza/ui/primitives/Toast';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
-
-const loginSchema = z.object({
-  email: z.string().email('Valid email required'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
-});
-
-type LoginForm = z.infer<typeof loginSchema>;
 
 export function Login() {
-  const { login, isLoading, isAuthenticated, roles, permissions } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const { register, handleSubmit, watch, reset } = useForm<LoginForm>;
-  const email = watch('email');
-  const password = watch('password');
 
-  const onSubmit = async (data: LoginForm) => {
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
     setIsSubmitting(true);
     try {
-      await login(data.email, data.password);
-      // Navigate based on role
-      if (roles?.includes('super_admin') || roles?.includes('admin')) {
-        navigate('/app/dashboard');
-      } else if (roles?.includes('client')) {
-        navigate('/app/clients');
-      } else {
-        navigate('/app/dashboard');
-      }
-    } catch (error: any) {
-      showError(error.message || 'Login failed');
+      await login(email, password);
+      navigate('/app/dashboard', { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed. Check your credentials.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const showError = (message: string) => {
-    // Use the Toaster from the UI package
-    // We'll just set state for now; the Toaster is rendered in App.tsx
-    // Fallback: just alert
-    window.alert(message);
-  };
-
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-8">
-      <div className="max-w-md w-full space-y-4 p-6 bg-card rounded-lg shadow-xl">
-        <h2 className="text-2xl font-bold text-foreground text-center">Sign In</h2>
-        
-        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+      <div className="w-full max-w-md space-y-6 rounded-lg border border-border bg-card p-6 shadow-xl">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-foreground">Sign in to MINZA</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Cybersecurity learning and business management</p>
+        </div>
+
+        {error && (
+          <div role="alert" className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-900/20 dark:text-red-300">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={onSubmit} noValidate className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2" htmlEmail="email">
-              Email
-            </label>
+            <label htmlFor="email" className="mb-1 block text-sm font-medium text-foreground">Email</label>
             <Input
-              type="email"
               id="email"
-              email
-              placeholder="Enter your email"
-              {...register('email')}
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
               disabled={isSubmitting}
-              className="border"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2" htmlPassword="password">
-              Password
-            </label>
+            <label htmlFor="password" className="mb-1 block text-sm font-medium text-foreground">Password</label>
             <Input
-              type="password"
               id="password"
-              placeholder="Enter your password"
-              {...register('password')}
+              type="password"
+              autoComplete="current-password"
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
               disabled={isSubmitting}
-              className="border"
             />
           </div>
-          
-          <div className="flex items-center justify-between">
-            <Button type="submit" disabled={isSubmitting || isLoading} className="w-full">
-              {isSubmitting ? 'Signing in...' : 'Sign In'}
-            </Button>
-          </div>
+          <Button type="submit" className="w-full" loading={isSubmitting}>
+            {isSubmitting ? 'Signing in…' : 'Sign in'}
+          </Button>
         </form>
+
+        <div className="rounded-md bg-muted/50 p-3 text-center text-xs text-muted-foreground">
+          Demo account: <code className="font-mono">superadmin@minza.demo</code> / <code className="font-mono">Demo123!</code>
+        </div>
+
+        <p className="text-center text-sm text-muted-foreground">
+          No account?{' '}
+          <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">Create one</Link>
+        </p>
       </div>
     </div>
   );

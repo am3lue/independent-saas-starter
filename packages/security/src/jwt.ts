@@ -78,6 +78,8 @@ export async function createAccessToken(payload: Omit<TokenPayload, 'type'>): Pr
   const token = await new SignJWT({ ...payload, type: 'access' })
     .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
     .setIssuedAt()
+    .setIssuer('minza')
+    .setAudience('minza-api')
     .setExpirationTime(process.env.JWT_ACCESS_TTL || '15m')
     .setJti(ulid())
     .sign(privateKey);
@@ -89,6 +91,8 @@ export async function createRefreshToken(payload: Omit<TokenPayload, 'type'>): P
   const token = await new SignJWT({ ...payload, type: 'refresh' })
     .setProtectedHeader({ alg: 'RS256', typ: 'JWT' })
     .setIssuedAt()
+    .setIssuer('minza')
+    .setAudience('minza-api')
     .setExpirationTime(process.env.JWT_REFRESH_TTL || '30d')
     .setJti(ulid())
     .sign(privateKey);

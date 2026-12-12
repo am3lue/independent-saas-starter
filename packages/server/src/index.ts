@@ -420,6 +420,16 @@ initializeJwtKeys().then(() => {
     }
   });
 
+  app.get('/api/v1/learning/modules/:id', authenticate, requirePermission('learning:read'), async (req: AuthRequest, res) => {
+    try {
+      const modules = await db.select().from(schema.learningModules).where(eq(schema.learningModules.id, req.params.id));
+      if (modules.length === 0) return res.status(404).json({ error: 'Module not found' });
+      res.json({ success: true, data: modules[0] });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
   app.get('/api/v1/learning/modules/:id/lessons', authenticate, requirePermission('learning:read'), async (req: AuthRequest, res) => {
     try {
       const lessons = await db.select().from(schema.lessons).where(
@@ -436,6 +446,107 @@ initializeJwtKeys().then(() => {
       const lessons = await db.select().from(schema.lessons).where(eq(schema.lessons.id, req.params.id));
       if (lessons.length === 0) return res.status(404).json({ error: 'Lesson not found' });
       res.json({ success: true, data: lessons[0] });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ============================================================================
+  // ADMIN READ ENDPOINTS
+  // ============================================================================
+
+  app.get('/api/v1/users', authenticate, requirePermission('users:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.users);
+      res.json({
+        success: true,
+        data: rows.map(u => ({
+          id: u.id, email: u.email, firstName: u.firstName, lastName: u.lastName,
+          status: u.status, emailVerified: u.emailVerified, createdAt: u.createdAt, lastLoginAt: u.lastLoginAt,
+        })),
+      });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/users/:id', authenticate, requirePermission('users:read'), async (req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.users).where(eq(schema.users.id, req.params.id));
+      if (rows.length === 0) return res.status(404).json({ error: 'User not found' });
+      const u = rows[0];
+      const { passwordHash: _passwordHash, ...safe } = u;
+      res.json({ success: true, data: safe });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/roles', authenticate, requirePermission('roles:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.roles);
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/categories', authenticate, requirePermission('categories:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.categories);
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/api-keys', authenticate, requirePermission('api_keys:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.apiKeys);
+      res.json({
+        success: true,
+        data: rows.map(k => ({
+          id: k.id, name: k.name, prefix: k.keyPrefix, status: k.revokedAt ? 'revoked' : 'active',
+          lastUsedAt: k.lastUsedAt, createdAt: k.createdAt,
+        })),
+      });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/tickets', authenticate, requirePermission('tickets:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.supportTickets);
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/tickets/:id', authenticate, requirePermission('tickets:read'), async (req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.supportTickets).where(eq(schema.supportTickets.id, req.params.id));
+      if (rows.length === 0) return res.status(404).json({ error: 'Ticket not found' });
+      res.json({ success: true, data: rows[0] });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/audit-logs', authenticate, requirePermission('audit_logs:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.auditLogs);
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/conversations', authenticate, requirePermission('conversations:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db.select().from(schema.conversations);
+      res.json({ success: true, data: rows });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }

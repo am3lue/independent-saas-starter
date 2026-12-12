@@ -59,7 +59,12 @@ let cachedEnv: Env | null = null;
 export function getEnv(): Env {
   if (cachedEnv) return cachedEnv;
   
-  const result = envSchema.safeParse(process.env);
+  // Guard so importing this module in a browser (where `process` is absent)
+  // cannot crash; server code still validates the real environment.
+  const source =
+    (globalThis as unknown as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
+
+  const result = envSchema.safeParse(source);
   
   if (!result.success) {
     const errors = result.error.issues.map(e => `${e.path.join('.')}: ${e.message}`).join('\n');

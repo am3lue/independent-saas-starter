@@ -1,6 +1,8 @@
-import { env } from '@minza/config';
-
-const API_BASE = env.API_URL || '/api';
+// Client-side only configuration. Never read server secrets (process.env) here:
+// this module runs in the browser. Requests go through the Vite dev proxy /api
+// in development and through VITE_API_URL when it is provided at build time.
+const viteEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+const API_BASE = viteEnv.VITE_API_URL || '/api';
 
 class ApiError extends Error {
   constructor(
@@ -72,14 +74,30 @@ export const api = {
     register: (data: { email: string; password: string; firstName: string; lastName: string; phone?: string }) =>
       fetchApi('/v1/auth/register', { method: 'POST', body: JSON.stringify(data) }),
     
-    login: (data: { email: string; password: string; rememberMe?: boolean }) =>
-      fetchApi('/v1/auth/login', { method: 'POST', body: JSON.stringify(data) }),
-    
-    logout: () =>
-      fetchApi('/v1/auth/logout', { method: 'POST' }),
-    
-    refresh: () =>
-      fetchApi('/v1/auth/refresh', { method: 'POST' }),
+    login: async (data: { email: string; password: string; rememberMe?: boolean }) => {
+      const response = await fetchApi<{ accessToken: string; refreshToken?: string }>(
+        '/v1/auth/login',
+        { method: 'POST', body: JSON.stringify(data) }
+      );
+      const accessToken = (response as unknown as { accessToken?: string }).accessToken;
+      if (accessToken) setAccessToken(accessToken);
+      return response;
+    },
+
+    logout: async () => {
+      try {
+        return await fetchApi('/v1/auth/logout', { method: 'POST' });
+      } finally {
+        clearAccessToken();
+      }
+    },
+
+    refresh: async () => {
+      const response = await fetchApi<{ accessToken: string }>('/v1/auth/refresh', { method: 'POST' });
+      const accessToken = (response as unknown as { accessToken?: string }).accessToken;
+      if (accessToken) setAccessToken(accessToken);
+      return response;
+    },
     
     forgotPassword: (email: string) =>
       fetchApi('/v1/auth/forgot-password', { method: 'POST', body: JSON.stringify({ email }) }),

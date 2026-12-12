@@ -1,33 +1,66 @@
-import { useAuth } from '@minza/auth';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Container, Card, Typography, Button } from '@minza/ui/primitives';
+import { api } from '@minza/api-client';
+import { Input } from '@minza/ui/primitives/Input';
+import { Button } from '@minza/ui/primitives/Button';
+import { Badge, Card, EmptyState, ErrorNote, PageHeader } from '../../components/Page';
+import { asArray, formatMoney, useApi } from '../../lib/use-api';
+
+interface Product {
+  id: string;
+  sku: string;
+  name: string;
+  type: string;
+  status: string;
+  priceCents: number;
+  inventoryQuantity?: number;
+  shortDescription?: string | null;
+}
 
 export function Products() {
-  const { user } = useAuth();
+  const { data, loading, error } = useApi<unknown>(() => api.products.list({ limit: 100 }));
+  const [query, setQuery] = useState('');
   const navigate = useNavigate();
+  const products = asArray<Product>(data);
 
-  const products = [
-    { id: '1', name: 'Cybersecurity Course', price: '$299', category: 'Education' },
-    { id: '2', name: 'Security Awareness Kit', price: '$199', category: 'Training' },
-    { id: '3', name: 'Risk Assessment Tool', price: '$499', category: 'Tools' },
-  ];
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return products;
+    return products.filter((p) => [p.name, p.sku, p.type].filter(Boolean).some((v) => String(v).toLowerCase().includes(q)));
+  }, [products, query]);
 
   return (
-    <Container py="6">
-      <Card py="6" mb="4">
-        <Typography h2>Products</Typography>
-        {products.map((product) => (
-          <Card key={product.id} className="mt-3">
-            <Typography heading={3}>{product.name}</Typography>
-            <p className="text-muted-foreground">${product.price}</p>
-            <p className="text-muted-foreground">Category: {product.category}</p>
-          </Card>
-        ))}
-      </Card>
-      
-      <Button onClick={() => navigate('/app/products/create')} mt="4" className="primary">
-        Add Product
-      </Button>
-    </Container>
+    <div>
+      <PageHeader
+        title="Products"
+        description={`${products.length} products and services`}
+        actions={<Input placeholder="Search products…" value={query} onChange={(e) => setQuery(e.target.value)} className="w-56" />}
+      />
+
+      {error && <div className="mb-4"><ErrorNote message={error} /></div>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading products…</p>
+      ) : filtered.length === 0 ? (
+        <EmptyState title="No products found" description="Your catalog is empty or the search matched nothing." />
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((p) => (
+            <Card key={p.id} title={p.name} description={p.shortDescription || p.sku}>
+              <div className="flex items-center justify-between">
+                <span className="text-lg font-semibold">{formatMoney(p.priceCents)}</span>
+                <Badge tone={p.status === 'active' ? 'success' : 'warning'}>{p.status}</Badge>
+              </div>
+              <div className="mt-3 flex items-center justify-between text-xs text-muted-foreground">
+                <span className="capitalize">{p.type}</span>
+                <span>{p.inventoryQuantity ?? 0} in stock</span>
+              </div>
+              <Button className="mt-4 w-full" variant="outline" onClick={() => navigate(`/app/products/${p.id}`)}>
+                View product
+              </Button>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

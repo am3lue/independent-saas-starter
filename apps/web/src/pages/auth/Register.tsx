@@ -1,24 +1,28 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '@minza/auth';
 import { Input } from '@minza/ui/primitives/Input';
 import { Button } from '@minza/ui/primitives/Button';
-import { useAuth } from '@minza/auth';
 
 export function Register() {
+  const { register } = useAuth();
   const navigate = useNavigate();
+  const [form, setForm] = useState({ firstName: '', lastName: '', email: '', password: '' });
+  const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
 
-  const handleSubmit = async () => {
+  const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((prev) => ({ ...prev, [key]: e.target.value }));
+
+  const onSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
     setIsSubmitting(true);
     try {
-      // Registration handled by backend API
-      navigate('/login');
-    } catch (error) {
-      alert('Registration failed. Please try again.');
+      await register(form);
+      navigate('/app/dashboard', { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -26,73 +30,43 @@ export function Register() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-8">
-      <div className="max-w-md w-full space-y-4 p-6 bg-card rounded-lg shadow-xl">
-        <h2 className="text-2xl font-bold text-foreground text-center">Create Account</h2>
-        
-        <form className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-2" htmlFor="email">
-              Email
-            </label>
-            <Input
-              type="email"
-              id="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={isSubmitting}
-              className="border"
-            />
+      <div className="w-full max-w-md space-y-6 rounded-lg border border-border bg-card p-6 shadow-xl">
+        <h1 className="text-center text-2xl font-bold text-foreground">Create your account</h1>
+
+        {error && (
+          <div role="alert" className="rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-800 dark:border-red-900 dark:bg-red-900/20 dark:text-red-300">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={onSubmit} noValidate className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="firstName" className="mb-1 block text-sm font-medium text-foreground">First name</label>
+              <Input id="firstName" value={form.firstName} onChange={update('firstName')} required disabled={isSubmitting} />
+            </div>
+            <div>
+              <label htmlFor="lastName" className="mb-1 block text-sm font-medium text-foreground">Last name</label>
+              <Input id="lastName" value={form.lastName} onChange={update('lastName')} required disabled={isSubmitting} />
+            </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2" htmlFor="password">
-              Password
-            </label>
-            <Input
-              type="password"
-              id="password"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              disabled={isSubmitting}
-              className="border"
-            />
+            <label htmlFor="email" className="mb-1 block text-sm font-medium text-foreground">Email</label>
+            <Input id="email" type="email" autoComplete="email" value={form.email} onChange={update('email')} required disabled={isSubmitting} />
           </div>
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2" htmlFor="firstName">
-              First Name
-            </label>
-            <Input
-              type="text"
-              id="firstName"
-              placeholder="Enter your first name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-              disabled={isSubmitting}
-              className="border"
-            />
+            <label htmlFor="password" className="mb-1 block text-sm font-medium text-foreground">Password</label>
+            <Input id="password" type="password" autoComplete="new-password" value={form.password} onChange={update('password')} required minLength={8} disabled={isSubmitting} />
           </div>
-          <div>
-            <label className="block text-sm font-medium text-foreground mb-2" htmlFor="lastName">
-              Last Name
-            </label>
-            <Input
-              type="text"
-              id="lastName"
-              placeholder="Enter your last name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-              disabled={isSubmitting}
-              className="border"
-            />
-          </div>
-          
-          <div>
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting ? 'Creating account...' : 'Create Account'}
-            </Button>
-          </div>
+          <Button type="submit" className="w-full" loading={isSubmitting}>
+            {isSubmitting ? 'Creating account…' : 'Create account'}
+          </Button>
         </form>
+
+        <p className="text-center text-sm text-muted-foreground">
+          Already have an account?{' '}
+          <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">Sign in</Link>
+        </p>
       </div>
     </div>
   );

@@ -145,4 +145,4 @@ function useToast() {
 
 import React from 'react';
 
-export { useToast, Toaster, Toast, ToastAction, ToastClose, ToastTitle, ToastDescription };
+export { useToast, Toast, ToastAction, ToastClose, ToastTitle, ToastDescription };

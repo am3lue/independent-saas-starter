@@ -56,17 +56,17 @@ const AdminSettings = lazy(() => import('./pages/admin/Settings').then(m => ({ d
 const AdminDemo = lazy(() => import('./pages/admin/Demo').then(m => ({ default: m.AdminDemo })));
 
 function PrivateRoute({ children, allowedRoles }: { children: React.ReactNode; allowedRoles?: string[] }) {
-  const { user, isLoading } = useAuth();
-  
+  const { user, roles, isLoading } = useAuth();
+
   if (isLoading) {
     return <LoadingState fullScreen />;
   }
-  
+
   if (!user) {
     return <Navigate to="/login" replace state={{ from: window.location.pathname }} />;
   }
-  
-  if (allowedRoles && !allowedRoles.some(role => user.roles.includes(role))) {
+
+  if (allowedRoles && !allowedRoles.some(role => roles.includes(role))) {
     return <Navigate to="/app/dashboard" replace />;
   }
   
@@ -88,8 +88,8 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 }
 
 function AppShell({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
-  const isAdmin = user?.roles.some(r => ['super_admin', 'admin'].includes(r));
+  const { roles } = useAuth();
+  const isAdmin = roles.some(r => ['super_admin', 'admin'].includes(r));
   
   return (
     <div className="min-h-screen bg-background">

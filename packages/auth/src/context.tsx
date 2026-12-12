@@ -45,12 +45,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const response = await api.auth.me();
       if (response.success && response.data) {
+        // Server returns { user: {...}, roles, permissions }. Normalize so `user`
+        // is always the user object and roles/permissions are top-level too.
+        const payload = response.data as unknown as {
+          user?: User & { roles?: string[]; permissions?: string[] };
+          roles?: string[];
+          permissions?: string[];
+        };
+        const user = (payload.user ?? (payload as unknown as User)) as User & {
+          roles?: string[];
+          permissions?: string[];
+        };
+        const roles = payload.roles ?? user.roles ?? [];
+        const permissions = payload.permissions ?? user.permissions ?? [];
+
         setState(prev => ({
           ...prev,
-          user: response.data!,
+          user: { ...user, roles, permissions } as User,
           isAuthenticated: true,
-          roles: response.data!.roles || [],
-          permissions: response.data!.permissions || [],
+          roles,
+          permissions,
         }));
       } else {
         setState(prev => ({ ...prev, user: null, isAuthenticated: false, roles: [], permissions: [] }));
@@ -81,6 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState(prev => ({ ...prev, isLoading: true }));
     try {
       await api.auth.register(data);
+      // Registration does not return a token, so sign in immediately after.
+      await api.auth.login({ email: data.email, password: data.password });
       await refreshUser();
     } catch (error) {
       setState(prev => ({ ...prev, isLoading: false }));

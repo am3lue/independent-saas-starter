@@ -1,44 +1,60 @@
-import { useAuth } from '@minza/auth';
-import { useNavigate } from 'react-router-dom';
-import { Container, Card, Typography, Table, TableBody, TableRow, TableCell, Button } from '@minza/ui/primitives';
-import { Toaster } from '@minza/ui/primitives/Toast';
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '@minza/api-client';
+import { Input } from '@minza/ui/primitives/Input';
+import { Badge, DataTable, EmptyState, ErrorNote, PageHeader } from '../../components/Page';
+import { asArray, formatDate, useApi } from '../../lib/use-api';
+
+interface Client {
+  id: string;
+  clientId: string;
+  companyName?: string | null;
+  status: string;
+  isDemo: number | boolean;
+  createdAt?: string;
+}
 
 export function Clients() {
-  const { user, isLoading } = useAuth();
-  const navigate = useNavigate();
+  const { data, loading, error } = useApi<unknown>(() => api.clients.list({ limit: 100 }));
+  const [query, setQuery] = useState('');
+  const clients = asArray<Client>(data);
 
-  if (isLoading) return null;
-
-  const clients = [
-    { id: '1', name: 'Acme Corp', email: 'contact@acme.com', status: 'Active' },
-    { id: '2', name: 'Tech Solutions', email: 'billing@techsol.com', status: 'Active' },
-    { id: '3', name: 'Design Agency', email: 'hello@designagency.com', status: 'Pending' },
-  ];
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return clients;
+    return clients.filter((c) =>
+      [c.companyName, c.clientId, c.status].filter(Boolean).some((v) => String(v).toLowerCase().includes(q))
+    );
+  }, [clients, query]);
 
   return (
-    <Container py="6">
-      <Card py="6" mb="4">
-        <Typography h2>Clients</Typography>
-        <Table>
-          <TableBody>
-            {clients.map((client) => (
-              <TableRow key={client.id}>
-                <TableCell>
-                  <Typography heading={3}>{client.name}</Typography>
-                </TableCell>
-                <TableCell>{client.email}</TableCell>
-                <TableCell>
-                  <span className="badge bg-success">{client.status}</span>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
-      
-      <Button onClick={() => navigate('/app/clients/create')} mt="4" className="primary">
-        New Client
-      </Button>
-    </Container>
+    <div>
+      <PageHeader
+        title="Clients"
+        description={`${clients.length} client records`}
+        actions={<Input placeholder="Search clients…" value={query} onChange={(e) => setQuery(e.target.value)} className="w-56" />}
+      />
+
+      {error && <div className="mb-4"><ErrorNote message={error} /></div>}
+      {loading ? (
+        <p className="text-sm text-muted-foreground">Loading clients…</p>
+      ) : filtered.length === 0 ? (
+        <EmptyState title="No clients found" description="Try a different search, or create a client once write access is enabled." />
+      ) : (
+        <DataTable columns={['Company', 'Client ID', 'Status', 'Type', 'Created']}>
+          {filtered.map((c) => (
+            <tr key={c.id} className="hover:bg-muted/40">
+              <td className="px-3 py-2 font-medium">
+                <Link className="hover:underline" to={`/app/clients/${c.id}`}>{c.companyName || 'Unnamed client'}</Link>
+              </td>
+              <td className="px-3 py-2 font-mono text-xs text-muted-foreground">{c.clientId}</td>
+              <td className="px-3 py-2"><Badge tone={c.status === 'active' ? 'success' : 'warning'}>{c.status}</Badge></td>
+              <td className="px-3 py-2">{c.isDemo ? <Badge tone="info">demo</Badge> : <Badge>live</Badge>}</td>
+              <td className="px-3 py-2 text-muted-foreground">{formatDate(c.createdAt)}</td>
+            </tr>
+          ))}
+        </DataTable>
+      )}
+    </div>
   );
 }

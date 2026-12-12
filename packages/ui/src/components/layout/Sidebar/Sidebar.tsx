@@ -23,6 +23,7 @@ import {
   Mail,
   FileText,
   Activity,
+  Database,
   ChevronLeft,
   ChevronRight,
   Menu,
@@ -65,16 +66,6 @@ const adminNavigation = [
   { name: 'Settings', href: '/admin/settings', icon: Settings },
   { name: 'Demo Data', href: '/admin/demo', icon: Database },
 ];
-
-function Database({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <ellipse cx="12" cy="5" rx="9" ry="3" />
-      <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-      <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-    </svg>
-  );
-}
 
 export function Sidebar({ isAdmin, onToggle }: SidebarProps) {
   const location = useLocation();

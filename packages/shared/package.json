@@ -14,7 +14,8 @@
     "zod": "^3.22.0",
     "date-fns": "^3.3.0",
     "clsx": "^2.1.0",
-    "tailwind-merge": "^2.2.0"
+    "tailwind-merge": "^2.2.0",
+    "ulid": "^2.3.0"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",
