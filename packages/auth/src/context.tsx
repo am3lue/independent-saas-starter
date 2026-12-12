@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode, useCallback } from 'react';
-import { api } from '@minza/api-client';
+import { api, hasAccessToken } from '@minza/api-client';
 import type { User, JWTClaims } from '@minza/shared';
 
 interface AuthState {
@@ -42,6 +42,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const refreshUser = useCallback(async () => {
+    if (!hasAccessToken()) {
+      setState(prev => ({ ...prev, user: null, isLoading: false }));
+      return;
+    }
     try {
       const response = await api.auth.me();
       if (response.success && response.data) {

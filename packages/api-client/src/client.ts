@@ -58,6 +58,10 @@ function getAccessToken(): string | null {
   return localStorage.getItem('access_token');
 }
 
+export function hasAccessToken(): boolean {
+  return !!getAccessToken();
+}
+
 function setAccessToken(token: string): void {
   if (typeof window === 'undefined') return;
   localStorage.setItem('access_token', token);

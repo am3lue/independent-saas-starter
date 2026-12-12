@@ -100,9 +100,6 @@ const config: Config = {
     },
   },
   plugins: [],
-  safelist: [
-    { pattern: /bg-(?:background|white|black|gray-100|gray-200|gray-300|gray-400|gray-500|gray-600|gray-700|gray-800|gray-900|red-100|red-200|red-300|red-400|red-500|green-100|green-200|green-300|green-400|green-500|blue-100|blue-200|blue-300|blue-400|blue-500|yellow-100|yellow-200|yellow-300|yellow-400|yellow-500|indigo-100|indigo-200|indigo-300|indigo-400|indigo-500|purple-100|purple-200|purple-300|purple-400|purple-500|rose-100|rose-200|rose-300|rose-400|rose-500|emerald-100|emerald-200|emerald-300|emerald-400|emerald-500|teal-100|teal-200|teal-300|teal-400|teal-500|cyan-100|cyan-200|cyan-300|cyan-400|cyan-500|lime-100|lime-200|lime-300|lime-400|lime-500|orange-100|orange-200|orange-300|orange-400|orange-500|pink-100|pink-200|pink-300|pink-400|pink-500|gray-100|gray-200|gray-300|gray-400|gray-500|gray-600|gray-700|gray-800|gray-900/ ) },
-  ],
 };
 
 export default config;
