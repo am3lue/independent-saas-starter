@@ -1,5 +1,5 @@
 {
-  "buildCommand": "pnpm --filter @saas/web build",
+  "buildCommand": "pnpm --filter web build",
   "outputDirectory": "apps/web/dist",
   "framework": "vite",
   "functions": {
