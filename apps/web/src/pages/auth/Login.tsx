@@ -45,7 +45,6 @@ export function Login() {
   const showError = (message: string) => {
     // Use the Toaster from the UI package
     // We'll just set state for now; the Toaster is rendered in App.tsx
-    (window as any).showToast = (window as any).showToast || ((: any) => {});
     // Fallback: just alert
     window.alert(message);
   };
