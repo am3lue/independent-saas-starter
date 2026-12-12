@@ -1,0 +1,12 @@
+name: Vercel deployment
+
+on:
+  workflow_dispatch:
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "Connect this GitHub repository to Vercel for automatic deployments."
+          echo "Configure Vercel project environment variables in the Vercel dashboard."

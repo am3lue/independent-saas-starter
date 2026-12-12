@@ -1,0 +1,10 @@
+{
+  "buildCommand": "pnpm --filter @saas/web build",
+  "outputDirectory": "apps/web/dist",
+  "framework": "vite",
+  "functions": {
+    "api/**/*.ts": {
+      "maxDuration": 10
+    }
+  }
+}

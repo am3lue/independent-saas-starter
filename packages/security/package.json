@@ -1,0 +1,28 @@
+{
+  "name": "@minza/security",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^1.7.0",
+    "jose": "^5.2.0",
+    "@oslojs/crypto": "^1.0.0",
+    "@oslojs/encoding": "^1.1.0",
+    "zod": "^3.22.0",
+    "ulid": "^2.3.0"
+  },
+  "devDependencies": {
+    "@minza/config": "workspace:*",
+    "@types/node": "^20.11.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.4.0"
+  }
+}

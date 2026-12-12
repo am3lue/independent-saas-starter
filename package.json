@@ -1,0 +1,52 @@
+{
+  "name": "minza",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MINZA - Cybersecurity Learning & Business Management Ecosystem",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "build:web": "turbo run build --filter=web",
+    "build:mobile": "turbo run build --filter=mobile",
+    "build:desktop": "turbo run build --filter=desktop",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
+    "db:generate": "turbo run db:generate --filter=database",
+    "db:migrate": "turbo run db:migrate --filter=database",
+    "db:migrate:test": "turbo run db:migrate:test --filter=database",
+    "db:seed": "turbo run db:seed --filter=database",
+    "db:studio": "turbo run db:studio --filter=database",
+    "cap:sync": "turbo run cap:sync --filter=mobile",
+    "cap:build:android": "turbo run cap:build:android --filter=mobile",
+    "tauri:dev": "turbo run tauri:dev --filter=desktop",
+    "tauri:build": "turbo run tauri:build --filter=desktop",
+    "clean": "turbo run clean && rm -rf node_modules .turbo",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,yml,yaml}\"",
+    "prepare": "husky install"
+  },
+  "devDependencies": {
+    "@turbo/gen": "^1.13.0",
+    "dotenv-cli": "^11.1.0",
+    "eslint": "^8.57.0",
+    "husky": "^9.0.11",
+    "prettier": "^3.2.5",
+    "turbo": "^1.13.0",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@9.0.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tools/*"
+  ],
+  "pnpm": {
+    "overrides": {
+      "esbuild": "^0.19.12"
+    }
+  }
+}
