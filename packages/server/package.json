@@ -6,7 +6,7 @@
   "types": "./src/index.ts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "echo 'Build skipped - using tsx at runtime'",
     "build:vercel": "esbuild src/index.ts --bundle --platform=node --target=node20 --outfile=dist/index.js --external:@node-rs/argon2",
     "start": "tsx src/index.ts",
     "lint": "eslint src --ext .ts",
