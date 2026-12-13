@@ -21,16 +21,21 @@ export interface KeyPair {
 let keyPairCache: KeyPair | null = null;
 
 export async function generateKeyPairRSA(): Promise<KeyPair> {
-  const { privateKey, publicKey } = await globalThis.crypto.subtle.generateKey(
-    { name: 'RSA', modulusLength: 2048, publicExponent: new Uint8Array([0x01, 0x00, 0x01]), encrypt: true, decrypt: true },
+  const keyPair = await globalThis.crypto.subtle.generateKey(
+    {
+      name: 'RSA-OAEP',
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
+      hash: 'SHA-256',
+    },
     true,
     ['encrypt', 'decrypt']
   );
   
-  const privateKeyPem = await exportPrivateKeyPem(privateKey);
-  const publicKeyPem = await exportPublicKeyPem(publicKey);
+  const privateKeyPem = await exportPrivateKeyPem(keyPair.privateKey);
+  const publicKeyPem = await exportPublicKeyPem(keyPair.publicKey);
   
-  return { privateKey, publicKey, privateKeyPem, publicKeyPem };
+  return { privateKey: keyPair.privateKey, publicKey: keyPair.publicKey, privateKeyPem, publicKeyPem };
 }
 
 export async function getOrCreateKeyPair(): Promise<KeyPair> {
@@ -46,12 +51,10 @@ export async function getOrCreateKeyPair(): Promise<KeyPair> {
       keyPairCache = { privateKey, publicKey, privateKeyPem, publicKeyPem };
       return keyPairCache;
     } catch {
-      // Key import failed, fall through to generate new keys
       console.warn('⚠️  Failed to import JWT keys from environment, generating new ones for development.');
     }
   }
   
-  // Generate new keys if not provided (development only)
   if (process.env.NODE_ENV === 'development') {
     console.warn('⚠️  Generating ephemeral JWT keys for development. Set JWT_PRIVATE_KEY and JWT_PUBLIC_KEY for production.');
     keyPairCache = await generateKeyPairRSA();
@@ -64,13 +67,21 @@ export async function getOrCreateKeyPair(): Promise<KeyPair> {
 async function exportPrivateKeyPem(key: CryptoKey): Promise<string> {
   const exported = await globalThis.crypto.subtle.exportKey('pkcs8', key);
   const b64 = Buffer.from(exported).toString('base64');
-  return `-----BEGIN PRIVATE KEY-----\n${b64.match(/.{1,64}/g)?.join('\n')}\n-----END PRIVATE KEY-----`;
+  const lines = [];
+  for (let i = 0; i < b64.length; i += 64) {
+    lines.push(b64.substring(i, i + 64));
+  }
+  return `-----BEGIN PRIVATE KEY-----\n${lines.join('\n')}\n-----END PRIVATE KEY-----\n`;
 }
 
 async function exportPublicKeyPem(key: CryptoKey): Promise<string> {
   const exported = await globalThis.crypto.subtle.exportKey('spki', key);
   const b64 = Buffer.from(exported).toString('base64');
-  return `-----BEGIN PUBLIC KEY-----\n${b64.match(/.{1,64}/g)?.join('\n')}\n-----END PUBLIC KEY-----`;
+  const lines = [];
+  for (let i = 0; i < b64.length; i += 64) {
+    lines.push(b64.substring(i, i + 64));
+  }
+  return `-----BEGIN PUBLIC KEY-----\n${lines.join('\n')}\n-----END PUBLIC KEY-----\n`;
 }
 
 export async function createAccessToken(payload: Omit<TokenPayload, 'type'>): Promise<string> {
@@ -80,9 +91,9 @@ export async function createAccessToken(payload: Omit<TokenPayload, 'type'>): Pr
     .setIssuedAt()
     .setIssuer('minza')
     .setAudience('minza-api')
-    .setExpirationTime(process.env.JWT_ACCESS_TTL || '15m')
+    .setExpirationTime('15m')
     .setJti(ulid())
-    .sign(privateKey);
+    .sign(payload);
   return token;
 }
 
@@ -93,17 +104,16 @@ export async function createRefreshToken(payload: Omit<TokenPayload, 'type'>): P
     .setIssuedAt()
     .setIssuer('minza')
     .setAudience('minza-api')
-    .setExpirationTime(process.env.JWT_REFRESH_TTL || '30d')
+    .setExpirationTime('30d')
     .setJti(ulid())
-    .sign(privateKey);
+    .sign(payload);
   return token;
 }
 
-export async function verifyToken(token: string): Promise<TokenPayload | null> {
+export async function verifyAccessToken(token: string): Promise<TokenPayload | null> {
   try {
     const { publicKey } = await getOrCreateKeyPair();
     const { payload } = await jwtVerify(token, publicKey, {
-      algorithms: ['RS256'],
       issuer: 'minza',
       audience: 'minza-api',
     });
@@ -113,24 +123,14 @@ export async function verifyToken(token: string): Promise<TokenPayload | null> {
   }
 }
 
-export async function verifyAccessToken(token: string): Promise<TokenPayload | null> {
-  const payload = await verifyToken(token);
-  if (payload?.type !== 'access') return null;
-  return payload;
-}
-
 export async function verifyRefreshToken(token: string): Promise<TokenPayload | null> {
-  const payload = await verifyToken(token);
-  if (payload?.type !== 'refresh') return null;
-  return payload;
-}
-
-export function decodeTokenUnsafe(token: string): TokenPayload | null {
   try {
-    const parts = token.split('.');
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString());
-    return payload as TokenPayload;
+    const { publicKey } = await getOrCreateKeyPair();
+    const { payload } = await jwtVerify(token, publicKey, {
+      issuer: 'minza',
+      audience: 'minza-api',
+    });
+    return payload as unknown as TokenPayload;
   } catch {
     return null;
   }

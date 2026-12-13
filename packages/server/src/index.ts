@@ -7,7 +7,7 @@ import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 import { hashPassword, verifyPassword } from '@minza/security';
 import { createAccessToken, verifyAccessToken, verifyRefreshToken, createRefreshToken } from '@minza/security';
-import { eq, and, or } from 'drizzle-orm';
+import { eq, and, or, sql } from 'drizzle-orm';
 
 import * as coreSchema from '@minza/database/src/schema/core';
 import * as commerceSchema from '@minza/database/src/schema/commerce';
@@ -175,7 +175,7 @@ app.post('/api/v1/auth/register', async (req, res) => {
     await db.insert(schema.users).values({
       id,
       email,
-      emailVerified: 0,
+      emailVerified: false,
       passwordHash,
       firstName,
       lastName,
@@ -685,7 +685,7 @@ export const appReady = initializeJwtKeys().catch((err) => {
         data: {
           totalUsers: users.length,
           activeClients: clients.filter(c => c.status === 'active').length,
-          demoClients: clients.filter(c => c.isDemo === 1).length,
+          demoClients: clients.filter(c => c.isDemo).length,
           totalOrders: orders.length,
           totalSales,
           paidOrders: paidOrders.length,
@@ -872,9 +872,9 @@ export const appReady = initializeJwtKeys().catch((err) => {
       const rows = await db
         .select({
           userId: ctfSchema.ctfSolves.userId,
-          totalPoints: sql<number>`sum(${ctfSchema.ctfSolves.pointsEarned})`.as('total_points'),
-          solvesCount: sql<number>`count(*)`.as('solves_count'),
-          lastSolveAt: sql<number>`max(${ctfSchema.ctfSolves.solvedAt})`.as('last_solve_at'),
+          totalPoints: sql`sum(${ctfSchema.ctfSolves.pointsEarned})`.as('total_points'),
+          solvesCount: sql`count(*)`.as('solves_count'),
+          lastSolveAt: sql`max(${ctfSchema.ctfSolves.solvedAt})`.as('last_solve_at'),
           userEmail: schema.users.email,
           userFirstName: schema.users.firstName,
           userLastName: schema.users.lastName,
@@ -882,7 +882,7 @@ export const appReady = initializeJwtKeys().catch((err) => {
         .from(ctfSchema.ctfSolves)
         .innerJoin(schema.users, eq(ctfSchema.ctfSolves.userId, schema.users.id))
         .groupBy(ctfSchema.ctfSolves.userId, schema.users.email, schema.users.firstName, schema.users.lastName)
-        .orderBy(sql<number>`sum(${ctfSchema.ctfSolves.pointsEarned})`.desc())
+        .orderBy(sql`sum(${ctfSchema.ctfSolves.pointsEarned})`.desc())
         .limit(10);
       res.json({ success: true, data: rows });
     } catch (e: any) {

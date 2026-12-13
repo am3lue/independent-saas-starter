@@ -66,7 +66,7 @@ export const rolePermissions = sqliteTable('role_permissions', {
   roleId: text('role_id').notNull().references(() => roles.id, { onDelete: 'cascade' }),
   permissionId: text('permission_id').notNull().references(() => permissions.id, { onDelete: 'cascade' }),
 }, (table) => ({
-  pk: { primaryKey: [table.roleId, table.permissionId] },
+  primaryKey: [table.roleId, table.permissionId],
 }));
 
 export const userRoles = sqliteTable('user_roles', {
@@ -76,7 +76,7 @@ export const userRoles = sqliteTable('user_roles', {
   assignedAt: integer('assigned_at', { mode: 'timestamp' }).default(sql`CURRENT_TIMESTAMP`),
   expiresAt: integer('expires_at', { mode: 'timestamp' }),
 }, (table) => ({
-  pk: { primaryKey: [table.userId, table.roleId] },
+  primaryKey: [table.userId, table.roleId],
   userIdIdx: index('idx_user_roles_user_id').on(table.userId),
   roleIdIdx: index('idx_user_roles_role_id').on(table.roleId),
 }));
@@ -87,7 +87,7 @@ export const employees = sqliteTable('employees', {
   employeeId: text('employee_id').unique().notNull(),
   department: text('department'),
   position: text('position'),
-  managerId: text('manager_id').references(() => employees.id),
+  managerId: text('manager_id').references((): any => employees.id),
   hireDate: integer('hire_date', { mode: 'timestamp' }),
   terminationDate: integer('termination_date', { mode: 'timestamp' }),
   status: text('status', { enum: ['active', 'inactive', 'terminated'] }).default('active'),

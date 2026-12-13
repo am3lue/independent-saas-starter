@@ -1,1 +1,1 @@
-web: npm run start
+web: npx tsx src/index.ts

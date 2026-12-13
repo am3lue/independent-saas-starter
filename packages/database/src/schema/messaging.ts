@@ -22,7 +22,7 @@ export const conversationParticipants = sqliteTable('conversation_participants',
   lastReadAt: integer('last_read_at', { mode: 'timestamp' }),
   isMuted: integer('is_muted', { mode: 'boolean' }).default(false),
 }, (table) => ({
-  pk: { primaryKey: [table.conversationId, table.userId] },
+  primaryKey: [table.conversationId, table.userId],
   userIdIdx: index('idx_conversation_participants_user_id').on(table.userId),
 }));
 
@@ -48,7 +48,7 @@ export const messageReads = sqliteTable('message_reads', {
   userId: text('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
   readAt: integer('read_at', { mode: 'timestamp' }).default(sql`CURRENT_TIMESTAMP`),
 }, (table) => ({
-  pk: { primaryKey: [table.messageId, table.userId] },
+  primaryKey: [table.messageId, table.userId],
 }));
 
 export const notifications = sqliteTable('notifications', {
