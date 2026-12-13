@@ -23,13 +23,13 @@ let keyPairCache: KeyPair | null = null;
 export async function generateKeyPairRSA(): Promise<KeyPair> {
   const keyPair = await globalThis.crypto.subtle.generateKey(
     {
-      name: 'RSA-OAEP',
+      name: 'RSASSA-PKCS1-v1_5',
       modulusLength: 2048,
       publicExponent: new Uint8Array([0x01, 0x00, 0x01]),
       hash: 'SHA-256',
     },
     true,
-    ['encrypt', 'decrypt']
+    ['sign', 'verify']
   );
   
   const privateKeyPem = await exportPrivateKeyPem(keyPair.privateKey);
@@ -93,7 +93,7 @@ export async function createAccessToken(payload: Omit<TokenPayload, 'type'>): Pr
     .setAudience('minza-api')
     .setExpirationTime('15m')
     .setJti(ulid())
-    .sign(payload);
+    .sign(privateKey);
   return token;
 }
 
@@ -106,7 +106,7 @@ export async function createRefreshToken(payload: Omit<TokenPayload, 'type'>): P
     .setAudience('minza-api')
     .setExpirationTime('30d')
     .setJti(ulid())
-    .sign(payload);
+    .sign(privateKey);
   return token;
 }
 
