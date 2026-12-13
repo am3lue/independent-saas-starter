@@ -1,17 +1,11 @@
-import { hash, verify } from '@node-rs/argon2';
+import bcrypt from 'bcryptjs';
 import { encodeBase64url, decodeBase64url } from '@oslojs/encoding';
 import { ulid } from 'ulid';
 import { randomBytes } from 'node:crypto';
 
 const API_KEY_PREFIX = 'minza';
 const API_KEY_ENV = process.env.NODE_ENV === 'production' ? 'live' : 'test';
-const ARGON2_OPTIONS = {
-  memoryCost: 19456,
-  timeCost: 3,
-  parallelism: 4,
-  type: 'argon2id' as const,
-  outputLen: 32,
-};
+const BCRYPT_ROUNDS = 12;
 
 export interface ApiKeyParts {
   prefix: string;
@@ -31,14 +25,14 @@ export async function generateApiKey(prefix: string = `${API_KEY_PREFIX}_${API_K
   const secretBytes = randomBytes(32);
   const secret = encodeBase64url(secretBytes);
   const fullKey = `${prefix}_${secret}`;
-  const hash = await hash(fullKey, ARGON2_OPTIONS);
+  const hash = await bcrypt.hash(fullKey, BCRYPT_ROUNDS);
   
   return { prefix, secret, fullKey, hash };
 }
 
 export async function verifyApiKey(providedKey: string, storedHash: string): Promise<boolean> {
   try {
-    return await verify(storedHash, providedKey, ARGON2_OPTIONS);
+    return await bcrypt.compare(providedKey, storedHash);
   } catch {
     return false;
   }

@@ -18,54 +18,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v3
-        with:
-          version: '9'
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-      
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
-      
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-        working-directory: ./apps/desktop
-      
-      - name: Build web application
-        run: pnpm run build:web
-        working-directory: ./apps/web
-        env:
-          VITE_API_URL: https://api.minza.io
-          VITE_APP_URL: https://minza.io
-          VITE_PUSHER_KEY: ${{ secrets.PUSHER_KEY }}
-          VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.STRIPE_PUBLISHABLE_KEY }}
-      
-      - name: Build Tauri application
-        uses: tauri-apps/tauri-action@v0
-        with:
-          tagName: ${{ github.ref_name }}
-          releaseId: ${{ github.event.release.id }}
-          args: --target x86_64-pc-windows-msvc
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAURI_CERT_THUMBPRINT: ${{ secrets.TAURI_CERT_THUMBPRINT }}
-          TAURI_CERT_PASSWORD: ${{ secrets.TAURI_CERT_PASSWORD }}
-          TAURI_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
-          TAURI_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
-      
-      - name: Upload MSI artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-msi
-          path: apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/msi/*.msi
-          retention-days: 30
 
   release:
     name: Create Release

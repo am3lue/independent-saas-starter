@@ -7,21 +7,19 @@ import * as coreSchema from './schema/core';
 import * as commerceSchema from './schema/commerce';
 import * as apiKeysSchema from './schema/api-keys';
 import * as messagingSchema from './schema/messaging';
-import * as learningSchema from './schema/learning';
 
 export const schema = {
   ...coreSchema,
   ...commerceSchema,
   ...apiKeysSchema,
   ...messagingSchema,
-  ...learningSchema,
 };
 
 export type Schema = typeof schema;
 
 let dbInstance: ReturnType<typeof drizzle<Schema>> | null = null;
 
-export function createDbClient() {
+function createLibsqlClient() {
   const url = process.env.TURSO_DATABASE_URL;
   const authToken = process.env.TURSO_AUTH_TOKEN;
 
@@ -29,7 +27,17 @@ export function createDbClient() {
     throw new Error('TURSO_DATABASE_URL is not set');
   }
 
-  const client = createClient({ url, authToken });
+  // Use HTTP client for libsql:// and https:// URLs (production)
+  // Use standard client for file: URLs (local development)
+  if (url.startsWith('libsql://') || url.startsWith('https://') || url.startsWith('http://')) {
+    const { createClient: createHttpClient } = require('@libsql/client/http');
+    return createHttpClient({ url, authToken });
+  }
+  return createClient({ url, authToken });
+}
+
+export function createDbClient() {
+  const client = createLibsqlClient();
   return drizzle(client, { schema });
 }
 
@@ -46,4 +54,3 @@ export * from './schema/core';
 export * from './schema/commerce';
 export * from './schema/api-keys';
 export * from './schema/messaging';
-export * from './schema/learning';

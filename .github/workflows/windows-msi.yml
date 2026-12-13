@@ -10,19 +10,3 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9.15.5
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: pnpm
-      - uses: dtolnay/rust-toolchain@stable
-      - run: pnpm install --no-frozen-lockfile
-      - run: pnpm --filter @saas/web build
-      - name: Build MSI
-        run: pnpm exec tauri build --bundles msi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-msi
-          path: apps/desktop/src-tauri/target/release/bundle/msi/*.msi

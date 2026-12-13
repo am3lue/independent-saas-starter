@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "sqlite",
-  "id": "261207be-33a6-4f7e-86d0-855e8b7e9427",
+  "id": "00a313b3-245e-4bed-8b8e-16fe4d64bf9b",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "api_keys": {
@@ -2367,20 +2367,13 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "learning_modules": {
-      "name": "learning_modules",
+    "ctf_challenges": {
+      "name": "ctf_challenges",
       "columns": {
         "id": {
           "name": "id",
           "type": "text",
           "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
@@ -2395,466 +2388,18 @@
           "name": "description",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "short_description": {
-          "name": "short_description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
         "category": {
           "name": "category",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
         "difficulty": {
           "name": "difficulty",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "estimated_hours": {
-          "name": "estimated_hours",
-          "type": "real",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "thumbnail_url": {
-          "name": "thumbnail_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "prerequisites": {
-          "name": "prerequisites",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "learning_objectives": {
-          "name": "learning_objectives",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "tags": {
-          "name": "tags",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "is_published": {
-          "name": "is_published",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "is_free": {
-          "name": "is_free",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
-        },
-        "sort_order": {
-          "name": "sort_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 0
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
-        }
-      },
-      "indexes": {
-        "learning_modules_slug_unique": {
-          "name": "learning_modules_slug_unique",
-          "columns": [
-            "slug"
-          ],
-          "isUnique": true
-        },
-        "idx_learning_modules_category": {
-          "name": "idx_learning_modules_category",
-          "columns": [
-            "category"
-          ],
-          "isUnique": false
-        },
-        "idx_learning_modules_difficulty": {
-          "name": "idx_learning_modules_difficulty",
-          "columns": [
-            "difficulty"
-          ],
-          "isUnique": false
-        },
-        "idx_learning_modules_is_published": {
-          "name": "idx_learning_modules_is_published",
-          "columns": [
-            "is_published"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "lessons": {
-      "name": "lessons",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "module_id": {
-          "name": "module_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "title": {
-          "name": "title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "content": {
-          "name": "content",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "content_type": {
-          "name": "content_type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'markdown'"
-        },
-        "video_url": {
-          "name": "video_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "video_duration_seconds": {
-          "name": "video_duration_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "lab_config": {
-          "name": "lab_config",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "sort_order": {
-          "name": "sort_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 0
-        },
-        "is_published": {
-          "name": "is_published",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "is_free_preview": {
-          "name": "is_free_preview",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
-        },
-        "estimated_minutes": {
-          "name": "estimated_minutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
-        }
-      },
-      "indexes": {
-        "idx_lessons_module_id": {
-          "name": "idx_lessons_module_id",
-          "columns": [
-            "module_id"
-          ],
-          "isUnique": false
-        },
-        "idx_lessons_is_published": {
-          "name": "idx_lessons_is_published",
-          "columns": [
-            "is_published"
-          ],
-          "isUnique": false
-        },
-        "idx_lessons_module_slug": {
-          "name": "idx_lessons_module_slug",
-          "columns": [
-            "module_id",
-            "slug"
-          ],
-          "isUnique": true
-        }
-      },
-      "foreignKeys": {
-        "lessons_module_id_learning_modules_id_fk": {
-          "name": "lessons_module_id_learning_modules_id_fk",
-          "tableFrom": "lessons",
-          "tableTo": "learning_modules",
-          "columnsFrom": [
-            "module_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "quiz_attempts": {
-      "name": "quiz_attempts",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "quiz_id": {
-          "name": "quiz_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "user_id": {
-          "name": "user_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "answers": {
-          "name": "answers",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "score": {
-          "name": "score",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "passed": {
-          "name": "passed",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "time_spent_seconds": {
-          "name": "time_spent_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "started_at": {
-          "name": "started_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "completed_at": {
-          "name": "completed_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        }
-      },
-      "indexes": {
-        "idx_quiz_attempts_user_id": {
-          "name": "idx_quiz_attempts_user_id",
-          "columns": [
-            "user_id"
-          ],
-          "isUnique": false
-        },
-        "idx_quiz_attempts_quiz_id": {
-          "name": "idx_quiz_attempts_quiz_id",
-          "columns": [
-            "quiz_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "quiz_attempts_quiz_id_quizzes_id_fk": {
-          "name": "quiz_attempts_quiz_id_quizzes_id_fk",
-          "tableFrom": "quiz_attempts",
-          "tableTo": "quizzes",
-          "columnsFrom": [
-            "quiz_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "quiz_attempts_user_id_users_id_fk": {
-          "name": "quiz_attempts_user_id_users_id_fk",
-          "tableFrom": "quiz_attempts",
-          "tableTo": "users",
-          "columnsFrom": [
-            "user_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "quiz_questions": {
-      "name": "quiz_questions",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "quiz_id": {
-          "name": "quiz_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "type": {
-          "name": "type",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "question": {
-          "name": "question",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "explanation": {
-          "name": "explanation",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "options": {
-          "name": "options",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "correct_answer": {
-          "name": "correct_answer",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -2864,138 +2409,23 @@
           "name": "points",
           "type": "integer",
           "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 1
-        },
-        "sort_order": {
-          "name": "sort_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 0
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
-        }
-      },
-      "indexes": {
-        "idx_quiz_questions_quiz_id": {
-          "name": "idx_quiz_questions_quiz_id",
-          "columns": [
-            "quiz_id"
-          ],
-          "isUnique": false
-        }
-      },
-      "foreignKeys": {
-        "quiz_questions_quiz_id_quizzes_id_fk": {
-          "name": "quiz_questions_quiz_id_quizzes_id_fk",
-          "tableFrom": "quiz_questions",
-          "tableTo": "quizzes",
-          "columnsFrom": [
-            "quiz_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {}
-    },
-    "quizzes": {
-      "name": "quizzes",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
           "notNull": true,
           "autoincrement": false
         },
-        "lesson_id": {
-          "name": "lesson_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "module_id": {
-          "name": "module_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "title": {
-          "name": "title",
+        "flag_hash": {
+          "name": "flag_hash",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
         },
-        "description": {
-          "name": "description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "passing_score": {
-          "name": "passing_score",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 70
-        },
-        "time_limit_minutes": {
-          "name": "time_limit_minutes",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "max_attempts": {
-          "name": "max_attempts",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 3
-        },
-        "shuffle_questions": {
-          "name": "shuffle_questions",
+        "is_active": {
+          "name": "is_active",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false,
           "default": true
-        },
-        "show_correct_answers": {
-          "name": "show_correct_answers",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": true
-        },
-        "is_published": {
-          "name": "is_published",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -3014,40 +2444,35 @@
           "default": "CURRENT_TIMESTAMP"
         }
       },
-      "indexes": {},
-      "foreignKeys": {
-        "quizzes_lesson_id_lessons_id_fk": {
-          "name": "quizzes_lesson_id_lessons_id_fk",
-          "tableFrom": "quizzes",
-          "tableTo": "lessons",
-          "columnsFrom": [
-            "lesson_id"
+      "indexes": {
+        "idx_ctf_challenges_category": {
+          "name": "idx_ctf_challenges_category",
+          "columns": [
+            "category"
           ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "isUnique": false
         },
-        "quizzes_module_id_learning_modules_id_fk": {
-          "name": "quizzes_module_id_learning_modules_id_fk",
-          "tableFrom": "quizzes",
-          "tableTo": "learning_modules",
-          "columnsFrom": [
-            "module_id"
+        "idx_ctf_challenges_difficulty": {
+          "name": "idx_ctf_challenges_difficulty",
+          "columns": [
+            "difficulty"
           ],
-          "columnsTo": [
-            "id"
+          "isUnique": false
+        },
+        "idx_ctf_challenges_is_active": {
+          "name": "idx_ctf_challenges_is_active",
+          "columns": [
+            "is_active"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "isUnique": false
         }
       },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {}
     },
-    "user_progress": {
-      "name": "user_progress",
+    "ctf_solves": {
+      "name": "ctf_solves",
       "columns": {
         "id": {
           "name": "id",
@@ -3063,75 +2488,29 @@
           "notNull": true,
           "autoincrement": false
         },
-        "module_id": {
-          "name": "module_id",
+        "challenge_id": {
+          "name": "challenge_id",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
-        "lesson_id": {
-          "name": "lesson_id",
+        "submitted_flag": {
+          "name": "submitted_flag",
           "type": "text",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
-        "quiz_id": {
-          "name": "quiz_id",
-          "type": "text",
+        "points_earned": {
+          "name": "points_earned",
+          "type": "integer",
           "primaryKey": false,
-          "notNull": false,
+          "notNull": true,
           "autoincrement": false
         },
-        "status": {
-          "name": "status",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "'not_started'"
-        },
-        "score": {
-          "name": "score",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "time_spent_seconds": {
-          "name": "time_spent_seconds",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 0
-        },
-        "attempts": {
-          "name": "attempts",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": 0
-        },
-        "completed_at": {
-          "name": "completed_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false,
-          "default": "CURRENT_TIMESTAMP"
-        },
-        "updated_at": {
-          "name": "updated_at",
+        "solved_at": {
+          "name": "solved_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
@@ -3140,42 +2519,33 @@
         }
       },
       "indexes": {
-        "idx_user_progress_user_id": {
-          "name": "idx_user_progress_user_id",
+        "idx_ctf_solves_user_id": {
+          "name": "idx_ctf_solves_user_id",
           "columns": [
             "user_id"
           ],
           "isUnique": false
         },
-        "idx_user_progress_module_id": {
-          "name": "idx_user_progress_module_id",
+        "idx_ctf_solves_challenge_id": {
+          "name": "idx_ctf_solves_challenge_id",
           "columns": [
-            "module_id"
+            "challenge_id"
           ],
           "isUnique": false
         },
-        "idx_user_progress_status": {
-          "name": "idx_user_progress_status",
-          "columns": [
-            "status"
-          ],
-          "isUnique": false
-        },
-        "idx_user_progress_unique": {
-          "name": "idx_user_progress_unique",
+        "idx_ctf_solves_user_challenge_unique": {
+          "name": "idx_ctf_solves_user_challenge_unique",
           "columns": [
             "user_id",
-            "module_id",
-            "lesson_id",
-            "quiz_id"
+            "challenge_id"
           ],
           "isUnique": true
         }
       },
       "foreignKeys": {
-        "user_progress_user_id_users_id_fk": {
-          "name": "user_progress_user_id_users_id_fk",
-          "tableFrom": "user_progress",
+        "ctf_solves_user_id_users_id_fk": {
+          "name": "ctf_solves_user_id_users_id_fk",
+          "tableFrom": "ctf_solves",
           "tableTo": "users",
           "columnsFrom": [
             "user_id"
@@ -3186,38 +2556,12 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "user_progress_module_id_learning_modules_id_fk": {
-          "name": "user_progress_module_id_learning_modules_id_fk",
-          "tableFrom": "user_progress",
-          "tableTo": "learning_modules",
+        "ctf_solves_challenge_id_ctf_challenges_id_fk": {
+          "name": "ctf_solves_challenge_id_ctf_challenges_id_fk",
+          "tableFrom": "ctf_solves",
+          "tableTo": "ctf_challenges",
           "columnsFrom": [
-            "module_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "user_progress_lesson_id_lessons_id_fk": {
-          "name": "user_progress_lesson_id_lessons_id_fk",
-          "tableFrom": "user_progress",
-          "tableTo": "lessons",
-          "columnsFrom": [
-            "lesson_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "user_progress_quiz_id_quizzes_id_fk": {
-          "name": "user_progress_quiz_id_quizzes_id_fk",
-          "tableFrom": "user_progress",
-          "tableTo": "quizzes",
-          "columnsFrom": [
-            "quiz_id"
+            "challenge_id"
           ],
           "columnsTo": [
             "id"

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import { initMotion, refreshMotion } from '@/lib/motion';
 
 /**

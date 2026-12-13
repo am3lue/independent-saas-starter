@@ -6,7 +6,7 @@
   "types": "./src/index.ts",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "echo \"source package consumed as TypeScript — no emit required\"",
     "build:vercel": "esbuild src/index.ts --bundle --platform=node --target=node20 --outfile=dist/index.js --external:@node-rs/argon2",
     "start": "node dist/index.js",
     "lint": "eslint src --ext .ts",
@@ -19,10 +19,10 @@
     "drizzle-orm": "^0.30.0",
     "express": "^4.19.0",
     "express-async-handler": "^1.2.0",
-    "@minza/database": "workspace:*",
-    "@minza/security": "workspace:*",
-    "@minza/config": "workspace:*",
-    "@minza/shared": "workspace:*"
+    "@minza/database": "*",
+    "@minza/security": "*",
+    "@minza/config": "*",
+    "@minza/shared": "*"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",

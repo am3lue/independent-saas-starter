@@ -31,11 +31,11 @@
     "date-fns": "^3.3.0",
     "recharts": "^2.12.0",
     "socket.io-client": "^4.7.0",
-    "@minza/shared": "workspace:*",
-    "@minza/ui": "workspace:*",
-    "@minza/api-client": "workspace:*",
-    "@minza/auth": "workspace:*",
-    "@minza/config": "workspace:*"
+    "@minza/shared": "*",
+    "@minza/ui": "*",
+    "@minza/api-client": "*",
+    "@minza/auth": "*",
+    "@minza/config": "*"
   },
   "devDependencies": {
     "@tanstack/react-query-devtools": "^5.24.0",
@@ -54,7 +54,6 @@
     "eslint-plugin-react": "^7.34.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "eslint-plugin-jsx-a11y": "^6.8.0",
-    "eslint-plugin-tailwindcss": "^4.4.0",
     "vitest": "^1.4.0",
     "@vitest/coverage-v8": "^1.4.0",
     "@testing-library/react": "^14.2.0",

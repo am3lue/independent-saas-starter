@@ -4,9 +4,8 @@ export function AdminDemo() {
   return (
     <div>
       <PageHeader title="Demo data" description="Simulated accounts and seeded records" />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <StatCard label="Demo clients" value={30} hint="Clearly marked with isDemo" />
-        <StatCard label="Learning modules" value={13} hint="65 lessons · 13 quizzes" />
         <StatCard label="Products" value={20} hint="Seeded catalog" />
       </div>
       <div className="mt-6">

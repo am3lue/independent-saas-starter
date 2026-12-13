@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@turbo/gen": "^1.13.0",
+    "@types/bcryptjs": "^3.0.0",
     "dotenv-cli": "^11.1.0",
     "esbuild": "^0.19.12",
     "eslint": "^8.57.0",
@@ -39,15 +40,18 @@
   "engines": {
     "node": ">=20.0.0"
   },
-  "packageManager": "pnpm@9.0.0",
+  "packageManager": "npm@12.2.3",
   "workspaces": [
     "apps/*",
     "packages/*",
     "tools/*"
   ],
-  "pnpm": {
-    "overrides": {
-      "esbuild": "^0.19.12"
-    }
+  "dependencies": {
+    "@libsql/client": "0.6.0",
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.5"
+  },
+  "overrides": {
+    "esbuild": "^0.19.12"
   }
 }

@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Suspense, lazy, useState } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@minza/auth';
 import { Sidebar } from '@minza/ui/components/layout/Sidebar';
@@ -31,21 +31,18 @@ const Tickets = lazy(() => import('./pages/app/Tickets').then(m => ({ default: m
 const TicketDetail = lazy(() => import('./pages/app/TicketDetail').then(m => ({ default: m.TicketDetail })));
 const Profile = lazy(() => import('./pages/app/Profile').then(m => ({ default: m.Profile })));
 const Settings = lazy(() => import('./pages/app/Settings').then(m => ({ default: m.Settings })));
-const Learning = lazy(() => import('./pages/app/Learning').then(m => ({ default: m.Learning })));
-const ModuleOverview = lazy(() => import('./pages/app/ModuleOverview').then(m => ({ default: m.ModuleOverview })));
-const LessonView = lazy(() => import('./pages/app/LessonView').then(m => ({ default: m.LessonView })));
-const QuizAttempt = lazy(() => import('./pages/app/QuizAttempt').then(m => ({ default: m.QuizAttempt })));
+const CtfPage = lazy(() => import('./pages/app/Ctf').then(m => ({ default: m.CtfPage })));
 
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard').then(m => ({ default: m.AdminDashboard })));
 const AdminUsers = lazy(() => import('./pages/admin/Users').then(m => ({ default: m.AdminUsers })));
-const AdminUserDetail = lazy(() => import('./pages/admin/UserDetail').then(m => ({ default: m.UserDetail })));
+const AdminUserDetail = lazy(() => import('./pages/admin/UserDetail').then(m => ({ default: m.AdminUserDetail })));
 const AdminRoles = lazy(() => import('./pages/admin/Roles').then(m => ({ default: m.AdminRoles })));
 const AdminEmployees = lazy(() => import('./pages/admin/Employees').then(m => ({ default: m.AdminEmployees })));
-const AdminEmployeeDetail = lazy(() => import('./pages/admin/EmployeeDetail').then(m => ({ default: m.EmployeeDetail })));
+const AdminEmployeeDetail = lazy(() => import('./pages/admin/EmployeeDetail').then(m => ({ default: m.AdminEmployeeDetail })));
 const AdminProducts = lazy(() => import('./pages/admin/Products').then(m => ({ default: m.AdminProducts })));
 const AdminCategories = lazy(() => import('./pages/admin/Categories').then(m => ({ default: m.AdminCategories })));
 const AdminOrders = lazy(() => import('./pages/admin/Orders').then(m => ({ default: m.AdminOrders })));
-const AdminOrderDetail = lazy(() => import('./pages/admin/OrderDetail').then(m => ({ default: m.OrderDetail })));
+const AdminOrderDetail = lazy(() => import('./pages/admin/OrderDetail').then(m => ({ default: m.AdminOrderDetail })));
 const AdminInvoices = lazy(() => import('./pages/admin/Invoices').then(m => ({ default: m.AdminInvoices })));
 const AdminApiKeys = lazy(() => import('./pages/admin/ApiKeys').then(m => ({ default: m.AdminApiKeys })));
 const AdminApiUsage = lazy(() => import('./pages/admin/ApiUsage').then(m => ({ default: m.AdminApiUsage })));
@@ -90,21 +87,35 @@ function PublicRoute({ children }: { children: React.ReactNode }) {
 function AppShell({ children }: { children: React.ReactNode }) {
   const { roles } = useAuth();
   const isAdmin = roles.some(r => ['super_admin', 'admin'].includes(r));
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const location = useLocation();
   
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Header />
-      <div className="flex flex-1 overflow-hidden">
-        <Sidebar isAdmin={isAdmin} />
-        <main 
-          id="main-content" 
-          className="flex-1 min-w-0 lg:ml-64 overflow-y-auto"
-          tabIndex={-1}
-        >
-          <div className="p-4 md:p-6 lg:p-8 animate-in">
-            {children}
-          </div>
-        </main>
+    <div className="relative min-h-screen bg-background">
+      <div className="app-ambient" aria-hidden="true" />
+      <div className="relative z-10">
+        <Sidebar
+          isAdmin={isAdmin}
+          mobileOpen={mobileNavOpen}
+          onMobileClose={() => setMobileNavOpen(false)}
+        />
+        <div className="flex min-h-screen flex-col lg:pl-[var(--app-sidebar)]">
+          <Header
+            menuOpen={mobileNavOpen}
+            onMenuClick={() => setMobileNavOpen((open) => !open)}
+          />
+          <main
+            id="main-content"
+            className="flex-1 min-w-0 overflow-x-hidden"
+            tabIndex={-1}
+          >
+            <div className="mx-auto w-full max-w-[1600px] p-4 md:p-6 lg:p-8">
+              <div key={location.pathname} className="m-enter">
+                {children}
+              </div>
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   );
@@ -144,11 +155,7 @@ function AppRoutes() {
                 <Route path="profile" element={<Profile />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="settings/security" element={<Settings />} />
-                <Route path="learning" element={<Learning />} />
-                <Route path="learning/modules" element={<Learning />} />
-                <Route path="learning/modules/:id" element={<ModuleOverview />} />
-                <Route path="learning/modules/:id/lessons/:lessonId" element={<LessonView />} />
-                <Route path="learning/quizzes/:id" element={<QuizAttempt />} />
+                <Route path="ctf" element={<CtfPage />} />
               </Routes>
             </AppShell>
           </PrivateRoute>

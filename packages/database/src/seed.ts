@@ -50,7 +50,7 @@ async function seed() {
 
     // 2. Create Permissions
     console.log('  Creating permissions...');
-    const resources = ['users', 'roles', 'clients', 'employees', 'products', 'categories', 'orders', 'invoices', 'payments', 'api_keys', 'conversations', 'messages', 'notifications', 'email', 'tickets', 'learning', 'audit_logs', 'settings', 'analytics'];
+    const resources = ['users', 'roles', 'clients', 'employees', 'products', 'categories', 'orders', 'invoices', 'payments', 'api_keys', 'conversations', 'messages', 'notifications', 'email', 'tickets', 'audit_logs', 'settings', 'analytics', 'ctf'];
     const actions = ['create', 'read', 'update', 'delete', 'manage'];
     const permIds: Record<string, string> = {};
 
@@ -103,14 +103,14 @@ async function seed() {
 
     // Client gets limited permissions
     for (const [name, permId] of Object.entries(permIds)) {
-      if (['products:read', 'orders:read', 'orders:create', 'api_keys:read', 'api_keys:create', 'conversations:read', 'conversations:create', 'messages:read', 'messages:create', 'tickets:read', 'tickets:create', 'learning:read'].includes(name)) {
+      if (['products:read', 'orders:read', 'orders:create', 'api_keys:read', 'api_keys:create', 'conversations:read', 'conversations:create', 'messages:read', 'messages:create', 'tickets:read', 'tickets:create'].includes(name)) {
         rolePerms.push({ roleId: roleIds.client, permissionId: permId });
       }
     }
 
     // Demo client gets minimal permissions
     for (const [name, permId] of Object.entries(permIds)) {
-      if (['products:read', 'orders:read', 'learning:read'].includes(name)) {
+      if (['products:read', 'orders:read'].includes(name)) {
         rolePerms.push({ roleId: roleIds.demo_client, permissionId: permId });
       }
     }
@@ -528,93 +528,7 @@ async function seed() {
     }
     console.log('    Created support conversations');
 
-    // 13. Create Learning Content (13 modules, 65 lessons, 13 quizzes, 130 questions)
-    console.log('  Creating learning content...');
-    const moduleData = [
-      { slug: 'intro-ethical-hacking', title: 'Introduction to Ethical Hacking', category: 'ethical-hacking', difficulty: 'beginner' as const, hours: 4 },
-      { slug: 'networking-fundamentals', title: 'Networking Fundamentals', category: 'networking', difficulty: 'beginner' as const, hours: 6 },
-      { slug: 'linux-fundamentals', title: 'Linux Fundamentals', category: 'linux', difficulty: 'beginner' as const, hours: 5 },
-      { slug: 'website-architecture', title: 'Website Architecture', category: 'web', difficulty: 'beginner' as const, hours: 3 },
-      { slug: 'http-https', title: 'HTTP and HTTPS', category: 'web', difficulty: 'beginner' as const, hours: 3 },
-      { slug: 'dns-fundamentals', title: 'DNS Fundamentals', category: 'networking', difficulty: 'beginner' as const, hours: 2 },
-      { slug: 'authentication-security', title: 'Authentication & Authorization', category: 'web', difficulty: 'intermediate' as const, hours: 4 },
-      { slug: 'api-security', title: 'API Security', category: 'web', difficulty: 'intermediate' as const, hours: 4 },
-      { slug: 'sql-injection', title: 'SQL Injection', category: 'web', difficulty: 'intermediate' as const, hours: 4 },
-      { slug: 'xss-attacks', title: 'Cross-Site Scripting (XSS)', category: 'web', difficulty: 'intermediate' as const, hours: 3 },
-      { slug: 'password-security', title: 'Password Security', category: 'crypto', difficulty: 'beginner' as const, hours: 2 },
-      { slug: 'vulnerability-assessment', title: 'Vulnerability Assessment', category: 'ethical-hacking', difficulty: 'advanced' as const, hours: 6 },
-      { slug: 'incident-response', title: 'Incident Response', category: 'ethical-hacking', difficulty: 'advanced' as const, hours: 5 },
-    ];
-
-    for (let m = 0; m < moduleData.length; m++) {
-      const mod = moduleData[m];
-      const moduleId = `mod-${m + 1}`;
-      await db.insert(schema.learningModules).values({
-        id: moduleId,
-        ...mod,
-        isPublished: 1,
-        isFree: 1,
-        sortOrder: m + 1,
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      // 5 lessons per module
-      for (let l = 1; l <= 5; l++) {
-        const lessonId = `${moduleId}-lesson-${l}`;
-        await db.insert(schema.lessons).values({
-          id: lessonId,
-          moduleId,
-          slug: `lesson-${l}`,
-          title: `Lesson ${l}: ${mod.title} - Part ${l}`,
-          description: `Part ${l} of ${mod.title}`,
-          content: `# Lesson ${l}\n\nThis lesson covers...\n\n## Key Concepts\n- Concept 1\n- Concept 2\n\n## Hands-on Exercise\nTry this in the lab.`,
-          contentType: 'markdown',
-          sortOrder: l,
-          isPublished: 1,
-          isFreePreview: l === 1 ? 1 : 0,
-          estimatedMinutes: 30,
-          createdAt: now,
-          updatedAt: now,
-        });
-      }
-
-      // 1 quiz per module
-      const quizId = `${moduleId}-quiz`;
-      await db.insert(schema.quizzes).values({
-        id: quizId,
-        moduleId,
-        title: `${mod.title} - Knowledge Check`,
-        description: `Test your understanding of ${mod.title}`,
-        passingScore: 70,
-        timeLimitMinutes: 20,
-        maxAttempts: 3,
-        shuffleQuestions: 1,
-        showCorrectAnswers: 1,
-        isPublished: 1,
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      // 10 questions per quiz
-      for (let q = 1; q <= 10; q++) {
-        await db.insert(schema.quizQuestions).values({
-          id: `${quizId}-q${q}`,
-          quizId,
-          type: q % 3 === 0 ? 'multiple_choice' : q % 2 === 0 ? 'true_false' : 'single_choice' as any,
-          question: `Question ${q} about ${mod.title}?`,
-          explanation: `Explanation for question ${q}`,
-          options: JSON.stringify(['Option A', 'Option B', 'Option C', 'Option D']),
-          correctAnswer: JSON.stringify(q % 4),
-          points: 1,
-          sortOrder: q,
-          createdAt: now,
-        });
-      }
-    }
-    console.log('    Created 13 modules, 65 lessons, 13 quizzes, 130 questions');
-
-    // 14. Create Notifications
+    // 13. Create Notifications
     console.log('  Creating notifications...');
     for (let i = 0; i < 10; i++) {
       const userId = demoClientIds[i];
@@ -632,7 +546,7 @@ async function seed() {
     }
     console.log('    Created demo notifications');
 
-    // 15. Create Audit Logs
+    // 14. Create Audit Logs
     console.log('  Creating audit logs...');
     const actionsList = ['user.created', 'client.created', 'order.created', 'product.created', 'api_key.created'];
     const resourceTypes = ['user', 'client', 'order', 'product', 'api_key'];
@@ -652,6 +566,70 @@ async function seed() {
       });
     }
     console.log('    Created audit log entries');
+
+    // 15. Create CTF Challenges
+    console.log('  Creating CTF challenges...');
+    const ctfChallenges = [
+      {
+        title: 'Welcome to MINZA CTF',
+        description: 'Your first challenge. Submit the flag to get started.',
+        category: 'Web',
+        difficulty: 'easy' as const,
+        points: 100,
+        flagHash: 'd125d19f0adb547a560884e7a7571a3cb1d82a4aa0f949ab2d8f46ff5fad4580',
+      },
+      {
+        title: 'SQL Injection Basics',
+        description: 'Bypass the login form to retrieve the flag.',
+        category: 'Web',
+        difficulty: 'easy' as const,
+        points: 150,
+        flagHash: 'f37323ec51fab25c3e155d50cb182aaa9f19301089ae79f648f09695ac8e04ba',
+      },
+      {
+        title: 'Reflected XSS',
+        description: 'Craft a payload that executes JavaScript in the victim context.',
+        category: 'Web',
+        difficulty: 'medium' as const,
+        points: 200,
+        flagHash: '33d32b1f145521fb824dff82dca1a6988aaa8aa5e1351e5b62cefe5800bdc5ea',
+      },
+      {
+        title: 'Authentication Bypass',
+        description: 'Escalate privileges to access the admin panel.',
+        category: 'Auth',
+        difficulty: 'medium' as const,
+        points: 250,
+        flagHash: '814ddd4ceb9391ba6322fbfd1e9f9ab796c7ffe5bac2a14d3de299b28b48527b',
+      },
+      {
+        title: 'Caesar Cipher',
+        description: 'Decode the shifted message to recover the flag.',
+        category: 'Crypto',
+        difficulty: 'easy' as const,
+        points: 100,
+        flagHash: '0c93517fdc351c2e6c42e8b6663ba130e0d3b16bbfc305942a19a35bba1122ee',
+      },
+      {
+        title: 'Web Scope Escape',
+        description: 'Break out of the intended application scope.',
+        category: 'Web',
+        difficulty: 'hard' as const,
+        points: 400,
+        flagHash: '3af43627ee5b1aebc7fee7299fac597104b1a45493cbcb29a81df07489eb28e3',
+      },
+    ];
+
+    for (const challenge of ctfChallenges) {
+      await db.insert(schema.ctfChallenges).values({
+        id: crypto.randomUUID(),
+        ...challenge,
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+    console.log(`    Created ${ctfChallenges.length} CTF challenges`);
 
     console.log('\n✅ Database seeding completed successfully!');
     console.log('\n📋 Demo Accounts (password: Demo123!):');

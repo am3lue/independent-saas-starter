@@ -6,6 +6,7 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { Toaster } from '@minza/ui/primitives/Toast';
 import { ThemeProvider } from '@minza/ui/theme/ThemeProvider';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { MotionProvider } from './components/MotionProvider';
 import App from './App';
 import './styles.css';
 
@@ -23,13 +24,15 @@ const queryClient = new QueryClient({
   },
 });
 
+// Motion layer bootstrap lives in index.html so it runs before first paint.
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="light"
           enableSystem
           disableTransitionOnChange
         >
@@ -42,10 +45,12 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             </svg>
             Skip to main content
           </a>
-          <ErrorBoundary>
-            <App />
-          </ErrorBoundary>
-          <Toaster position="bottom-right" />
+          <MotionProvider>
+            <ErrorBoundary>
+              <App />
+            </ErrorBoundary>
+            <Toaster position="bottom-right" />
+          </MotionProvider>
         </ThemeProvider>
       </BrowserRouter>
       <ReactQueryDevtools initialIsOpen={false} />

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Input } from '@minza/ui/primitives/Input';
 import { Button } from '@minza/ui/primitives/Button';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export function ResetPassword() {
   const { token } = useParams();
@@ -29,6 +30,7 @@ export function ResetPassword() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-8">
+      <ThemeToggle className="fixed right-4 top-4 z-50" />
       <div className="max-w-md w-full space-y-4 p-6 bg-card rounded-lg shadow-xl">
         <h2 className="text-2xl font-bold text-foreground text-center">Reset Password</h2>
         <p className="text-foreground text-center">Enter a new password</p>

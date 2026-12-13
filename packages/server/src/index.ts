@@ -3,7 +3,7 @@ config({ path: '../../.env' });
 
 import express from 'express';
 import cors from 'cors';
-import { createClient } from '@libsql/client/http';
+import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 import { hashPassword, verifyPassword } from '@minza/security';
 import { createAccessToken, verifyAccessToken, verifyRefreshToken, createRefreshToken } from '@minza/security';
@@ -13,14 +13,16 @@ import * as coreSchema from '@minza/database/src/schema/core';
 import * as commerceSchema from '@minza/database/src/schema/commerce';
 import * as apiKeysSchema from '@minza/database/src/schema/api-keys';
 import * as messagingSchema from '@minza/database/src/schema/messaging';
-import * as learningSchema from '@minza/database/src/schema/learning';
+import * as ctfSchema from '@minza/database/src/schema/ctf';
+
+import { createHash } from 'crypto';
 
 const schema = {
   ...coreSchema,
   ...commerceSchema,
   ...apiKeysSchema,
   ...messagingSchema,
-  ...learningSchema,
+  ...ctfSchema,
 };
 
 export const app = express();
@@ -29,7 +31,9 @@ const PORT = process.env.PORT || 3000;
 const url = process.env.TURSO_DATABASE_URL || 'file:/home/blue/Desktop/independent-saas-starter/packages/database/local.db';
 const authToken = process.env.TURSO_AUTH_TOKEN || undefined;
 
-const client = createClient({ url, authToken });
+const client = (url.startsWith('libsql://') || url.startsWith('https://') || url.startsWith('http://'))
+  ? require('@libsql/client/http').createClient({ url, authToken })
+  : createClient({ url, authToken });
 const db = drizzle(client, { schema });
 
 app.use(cors({ origin: true, credentials: true }));
@@ -411,50 +415,6 @@ export const appReady = initializeJwtKeys().catch((err) => {
   });
 
   // ============================================================================
-  // LEARNING
-  // ============================================================================
-
-  app.get('/api/v1/learning/modules', authenticate, requirePermission('learning:read'), async (req: AuthRequest, res) => {
-    try {
-      const modules = await db.select().from(schema.learningModules).where(eq(schema.learningModules.isPublished, 1));
-      res.json({ success: true, data: modules });
-    } catch (e: any) {
-      res.status(500).json({ error: e.message });
-    }
-  });
-
-  app.get('/api/v1/learning/modules/:id', authenticate, requirePermission('learning:read'), async (req: AuthRequest, res) => {
-    try {
-      const modules = await db.select().from(schema.learningModules).where(eq(schema.learningModules.id, req.params.id));
-      if (modules.length === 0) return res.status(404).json({ error: 'Module not found' });
-      res.json({ success: true, data: modules[0] });
-    } catch (e: any) {
-      res.status(500).json({ error: e.message });
-    }
-  });
-
-  app.get('/api/v1/learning/modules/:id/lessons', authenticate, requirePermission('learning:read'), async (req: AuthRequest, res) => {
-    try {
-      const lessons = await db.select().from(schema.lessons).where(
-        and(eq(schema.lessons.moduleId, req.params.id), eq(schema.lessons.isPublished, 1))
-      );
-      res.json({ success: true, data: lessons });
-    } catch (e: any) {
-      res.status(500).json({ error: e.message });
-    }
-  });
-
-  app.get('/api/v1/learning/lessons/:id', authenticate, requirePermission('learning:read'), async (req: AuthRequest, res) => {
-    try {
-      const lessons = await db.select().from(schema.lessons).where(eq(schema.lessons.id, req.params.id));
-      if (lessons.length === 0) return res.status(404).json({ error: 'Lesson not found' });
-      res.json({ success: true, data: lessons[0] });
-    } catch (e: any) {
-      res.status(500).json({ error: e.message });
-    }
-  });
-
-  // ============================================================================
   // ADMIN READ ENDPOINTS
   // ============================================================================
 
@@ -537,6 +497,157 @@ export const appReady = initializeJwtKeys().catch((err) => {
     }
   });
 
+  // ============================================================================
+  // EMPLOYEES
+  // ============================================================================
+
+  app.get('/api/v1/employees', authenticate, requirePermission('employees:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db
+        .select({
+          id: schema.employees.id,
+          employeeId: schema.employees.employeeId,
+          userId: schema.employees.userId,
+          department: schema.employees.department,
+          position: schema.employees.position,
+          managerId: schema.employees.managerId,
+          hireDate: schema.employees.hireDate,
+          terminationDate: schema.employees.terminationDate,
+          status: schema.employees.status,
+          notes: schema.employees.notes,
+          createdAt: schema.employees.createdAt,
+          firstName: schema.users.firstName,
+          lastName: schema.users.lastName,
+          email: schema.users.email,
+        })
+        .from(schema.employees)
+        .leftJoin(schema.users, eq(schema.employees.userId, schema.users.id));
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/employees/:id', authenticate, requirePermission('employees:read'), async (req: AuthRequest, res) => {
+    try {
+      const rows = await db
+        .select({
+          id: schema.employees.id,
+          employeeId: schema.employees.employeeId,
+          userId: schema.employees.userId,
+          department: schema.employees.department,
+          position: schema.employees.position,
+          managerId: schema.employees.managerId,
+          hireDate: schema.employees.hireDate,
+          terminationDate: schema.employees.terminationDate,
+          status: schema.employees.status,
+          notes: schema.employees.notes,
+          createdAt: schema.employees.createdAt,
+          firstName: schema.users.firstName,
+          lastName: schema.users.lastName,
+          email: schema.users.email,
+        })
+        .from(schema.employees)
+        .leftJoin(schema.users, eq(schema.employees.userId, schema.users.id))
+        .where(eq(schema.employees.id, req.params.id));
+      if (rows.length === 0) return res.status(404).json({ error: 'Employee not found' });
+      res.json({ success: true, data: rows[0] });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ============================================================================
+  // INVOICES
+  // ============================================================================
+
+  app.get('/api/v1/invoices', authenticate, requirePermission('invoices:read'), async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db
+        .select({
+          id: schema.invoices.id,
+          invoiceNumber: schema.invoices.invoiceNumber,
+          orderId: schema.invoices.orderId,
+          clientId: schema.invoices.clientId,
+          status: schema.invoices.status,
+          subtotalCents: schema.invoices.subtotalCents,
+          taxCents: schema.invoices.taxCents,
+          totalCents: schema.invoices.totalCents,
+          currency: schema.invoices.currency,
+          dueDate: schema.invoices.dueDate,
+          paidAt: schema.invoices.paidAt,
+          sentAt: schema.invoices.sentAt,
+          createdAt: schema.invoices.createdAt,
+          clientName: schema.clients.companyName,
+        })
+        .from(schema.invoices)
+        .leftJoin(schema.clients, eq(schema.invoices.clientId, schema.clients.id));
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ============================================================================
+  // NOTIFICATIONS (per authenticated user)
+  // ============================================================================
+
+  app.get('/api/v1/notifications', authenticate, async (req: AuthRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const rows = await db.select().from(schema.notifications).where(eq(schema.notifications.userId, userId));
+      const sorted = rows.sort((a, b) => Number(b.createdAt ?? 0) - Number(a.createdAt ?? 0));
+      res.json({
+        success: true,
+        data: sorted,
+        unreadCount: sorted.filter(n => !n.isRead).length,
+      });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.put('/api/v1/notifications/read-all', authenticate, async (req: AuthRequest, res) => {
+    try {
+      await db
+        .update(schema.notifications)
+        .set({ isRead: true, readAt: new Date() })
+        .where(and(eq(schema.notifications.userId, req.user!.id), eq(schema.notifications.isRead, false)));
+      res.json({ success: true });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.put('/api/v1/notifications/:id/read', authenticate, async (req: AuthRequest, res) => {
+    try {
+      await db
+        .update(schema.notifications)
+        .set({ isRead: true, readAt: new Date() })
+        .where(and(eq(schema.notifications.id, req.params.id), eq(schema.notifications.userId, req.user!.id)));
+      res.json({ success: true });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ============================================================================
+  // CONVERSATION MESSAGES
+  // ============================================================================
+
+  app.get('/api/v1/conversations/:id/messages', authenticate, requirePermission('conversations:read'), async (req: AuthRequest, res) => {
+    try {
+      const rows = await db
+        .select()
+        .from(schema.messages)
+        .where(eq(schema.messages.conversationId, req.params.id));
+      const sorted = rows.sort((a, b) => Number(a.createdAt ?? 0) - Number(b.createdAt ?? 0));
+      res.json({ success: true, data: sorted });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
   app.get('/api/v1/audit-logs', authenticate, requirePermission('audit_logs:read'), async (_req: AuthRequest, res) => {
     try {
       const rows = await db.select().from(schema.auditLogs);
@@ -582,6 +693,227 @@ export const appReady = initializeJwtKeys().catch((err) => {
           activeProducts: products.filter(p => p.status === 'active').length,
         },
       });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  // ============================================================================
+  // CTF CHALLENGES
+  // ============================================================================
+
+  app.get('/api/v1/ctf/challenges', authenticate, async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db
+        .select({
+          id: ctfSchema.ctfChallenges.id,
+          title: ctfSchema.ctfChallenges.title,
+          description: ctfSchema.ctfChallenges.description,
+          category: ctfSchema.ctfChallenges.category,
+          difficulty: ctfSchema.ctfChallenges.difficulty,
+          points: ctfSchema.ctfChallenges.points,
+          isActive: ctfSchema.ctfChallenges.isActive,
+          createdAt: ctfSchema.ctfChallenges.createdAt,
+          updatedAt: ctfSchema.ctfChallenges.updatedAt,
+        })
+        .from(ctfSchema.ctfChallenges)
+        .where(eq(ctfSchema.ctfChallenges.isActive, true));
+      // Never expose flagHash to the client
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.post(
+    '/api/v1/ctf/challenges/:id/submit',
+    authenticate,
+    async (req: AuthRequest, res) => {
+      try {
+        const userId = req.user!.id;
+        const { id: challengeId } = req.params;
+        const { flag } = req.body as { flag?: string };
+
+        if (!flag || typeof flag !== 'string') {
+          return res.status(400).json({ error: 'Flag is required' });
+        }
+
+        const challengeRows = await db
+          .select({
+            id: ctfSchema.ctfChallenges.id,
+            flagHash: ctfSchema.ctfChallenges.flagHash,
+            points: ctfSchema.ctfChallenges.points,
+            title: ctfSchema.ctfChallenges.title,
+          })
+          .from(ctfSchema.ctfChallenges)
+          .where(eq(ctfSchema.ctfChallenges.id, challengeId));
+
+        if (challengeRows.length === 0) {
+          return res.status(404).json({ error: 'Challenge not found' });
+        }
+
+        const challenge = challengeRows[0];
+        if (!challenge.isActive) {
+          return res.status(403).json({ error: 'Challenge is not active' });
+        }
+
+        // Check if already solved
+        const existingSolve = await db
+          .select()
+          .from(ctfSchema.ctfSolves)
+          .where(
+            and(
+              eq(ctfSchema.ctfSolves.userId, userId),
+              eq(ctfSchema.ctfSolves.challengeId, challengeId),
+            ),
+          );
+        if (existingSolve.length > 0) {
+          return res.status(200).json({
+            success: false,
+            message: 'Already solved',
+            alreadySolved: true,
+            pointsEarned: existingSolve[0].pointsEarned,
+          });
+        }
+
+        // Verify flag server-side: compare SHA-256 of submitted flag with stored hash
+        const submittedHash = createHash('sha256').update(flag.trim()).digest('hex');
+        if (submittedHash !== challenge.flagHash) {
+          return res.status(200).json({
+            success: false,
+            message: 'Incorrect flag. Try again.',
+          });
+        }
+
+        // Record the solve
+        await db.insert(ctfSchema.ctfSolves).values({
+          userId,
+          challengeId,
+          submittedFlag: flag.trim(),
+          pointsEarned: challenge.points,
+        });
+
+        res.json({
+          success: true,
+          message: `Challenge "${challenge.title}" solved!`,
+          pointsEarned: challenge.points,
+          alreadySolved: false,
+        });
+      } catch (e: any) {
+        res.status(500).json({ error: e.message });
+      }
+    },
+  );
+
+  app.get('/api/v1/ctf/solves', authenticate, async (req: AuthRequest, res) => {
+    try {
+      const userId = req.user!.id;
+      const rows = await db
+        .select({
+          id: ctfSchema.ctfSolves.id,
+          challengeId: ctfSchema.ctfSolves.challengeId,
+          submittedFlag: ctfSchema.ctfSolves.submittedFlag,
+          pointsEarned: ctfSchema.ctfSolves.pointsEarned,
+          solvedAt: ctfSchema.ctfSolves.solvedAt,
+          challengeTitle: ctfSchema.ctfChallenges.title,
+          challengeCategory: ctfSchema.ctfChallenges.category,
+          challengeDifficulty: ctfSchema.ctfChallenges.difficulty,
+          challengePoints: ctfSchema.ctfChallenges.points,
+        })
+        .from(ctfSchema.ctfSolves)
+        .innerJoin(
+          ctfSchema.ctfChallenges,
+          eq(ctfSchema.ctfSolves.challengeId, ctfSchema.ctfChallenges.id),
+        )
+        .where(eq(ctfSchema.ctfSolves.userId, userId))
+        .orderBy(ctfSchema.ctfSolves.solvedAt);
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/ctf/stats', authenticate, async (req: AuthRequest, res) => {
+    try {
+      const userId = req.user!.id;
+
+      const [challenges, solves] = await Promise.all([
+        db
+          .select()
+          .from(ctfSchema.ctfChallenges)
+          .where(eq(ctfSchema.ctfChallenges.isActive, true)),
+        db.select().from(ctfSchema.ctfSolves).where(eq(ctfSchema.ctfSolves.userId, userId)),
+      ]);
+
+      const solvedIds = new Set(solves.map((s) => s.challengeId));
+      const totalPoints = solves.reduce((sum, s) => sum + s.pointsEarned, 0);
+      const totalChallenges = challenges.length;
+      const totalSolved = solvedIds.size;
+      const completionPercent =
+        totalChallenges > 0 ? Math.round((totalSolved / totalChallenges) * 100) : 0;
+
+      res.json({
+        success: true,
+        data: {
+          totalChallenges,
+          totalSolved,
+          totalPoints,
+          completionPercent,
+        },
+      });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/ctf/leaderboard', authenticate, async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db
+        .select({
+          userId: ctfSchema.ctfSolves.userId,
+          totalPoints: sql<number>`sum(${ctfSchema.ctfSolves.pointsEarned})`.as('total_points'),
+          solvesCount: sql<number>`count(*)`.as('solves_count'),
+          lastSolveAt: sql<number>`max(${ctfSchema.ctfSolves.solvedAt})`.as('last_solve_at'),
+          userEmail: schema.users.email,
+          userFirstName: schema.users.firstName,
+          userLastName: schema.users.lastName,
+        })
+        .from(ctfSchema.ctfSolves)
+        .innerJoin(schema.users, eq(ctfSchema.ctfSolves.userId, schema.users.id))
+        .groupBy(ctfSchema.ctfSolves.userId, schema.users.email, schema.users.firstName, schema.users.lastName)
+        .orderBy(sql<number>`sum(${ctfSchema.ctfSolves.pointsEarned})`.desc())
+        .limit(10);
+      res.json({ success: true, data: rows });
+    } catch (e: any) {
+      res.status(500).json({ error: e.message });
+    }
+  });
+
+  app.get('/api/v1/ctf/recent', authenticate, async (_req: AuthRequest, res) => {
+    try {
+      const rows = await db
+        .select({
+          id: ctfSchema.ctfSolves.id,
+          userId: ctfSchema.ctfSolves.userId,
+          challengeId: ctfSchema.ctfSolves.challengeId,
+          pointsEarned: ctfSchema.ctfSolves.pointsEarned,
+          solvedAt: ctfSchema.ctfSolves.solvedAt,
+          challengeTitle: ctfSchema.ctfChallenges.title,
+          challengeCategory: ctfSchema.ctfChallenges.category,
+          challengeDifficulty: ctfSchema.ctfChallenges.difficulty,
+          userEmail: schema.users.email,
+          userFirstName: schema.users.firstName,
+          userLastName: schema.users.lastName,
+        })
+        .from(ctfSchema.ctfSolves)
+        .innerJoin(
+          ctfSchema.ctfChallenges,
+          eq(ctfSchema.ctfSolves.challengeId, ctfSchema.ctfChallenges.id),
+        )
+        .innerJoin(schema.users, eq(ctfSchema.ctfSolves.userId, schema.users.id))
+        .orderBy(ctfSchema.ctfSolves.solvedAt)
+        .limit(10);
+      res.json({ success: true, data: rows });
     } catch (e: any) {
       res.status(500).json({ error: e.message });
     }

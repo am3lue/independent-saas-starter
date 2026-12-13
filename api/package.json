@@ -1,0 +1,20 @@
+{
+  "name": "@minza/api-function",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "index.js",
+  "dependencies": {
+    "@libsql/client": "^0.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "drizzle-orm": "^0.30.0",
+    "express": "^4.19.0",
+    "bcryptjs": "^3.0.3",
+    "jose": "^5.2.0",
+    "@oslojs/crypto": "^1.0.0",
+    "@oslojs/encoding": "^1.1.0",
+    "ulid": "^2.3.0",
+    "zod": "^3.22.0"
+  }
+}

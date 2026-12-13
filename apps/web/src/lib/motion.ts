@@ -4,26 +4,34 @@
  * Handles: hero entrance, nav menus, tabs indicator, number counters, card loops, switches
  */
 
-import { useEffect, useRef, useCallback } from 'react';
-
 // ============================================================================
-// Types
+// Type Extensions
 // ============================================================================
 
-interface MotionConfig {
-  maxLiveContexts?: number;
-  reducedMotion?: boolean;
-}
-
-interface CountOptions {
-  duration?: number;
-  threshold?: number;
-}
-
-interface LoopHost {
-  restart: () => void;
-  pause: () => void;
-  resume: () => void;
+declare global {
+  interface HTMLElement {
+    __mCount?: {
+      arm: () => boolean;
+      show: () => void;
+      hit: () => void;
+    };
+    __mLoop?: boolean;
+    __momentP?: Promise<any>;
+    __moment?: any;
+    __ui?: { pause?: () => void; resume?: () => void };
+  }
+  interface Window {
+    __tpGl?: number;
+    __tpGlMax?: number;
+    __refreshMotion?: () => void;
+    __momentsManual?: boolean;
+  }
+  interface CharacterData {
+    splitText(offset: number): CharacterData;
+  }
+  interface EventTarget {
+    closest(selectors: string): Element | null;
+  }
 }
 
 // ============================================================================
@@ -200,7 +208,7 @@ export function runHeroEntrance(): void {
     let k = 0;
     steps.forEach(el => {
       const above = !!(el.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING);
-      const t = { duration: 520, delay: above ? 40 : after + Math.min(k++, 6) * 60, easing: EASE, fill: 'both' };
+      const t: KeyframeAnimationOptions = { duration: 520, delay: above ? 40 : after + Math.min(k++, 6) * 60, easing: EASE, fill: 'both' };
       anims.push(el.animate([{ opacity: 0 }, { opacity: 1 }], t));
       anims.push(el.animate([{ transform: 'translateY(12px)' }, { transform: 'none' }], { ...t, composite: 'add' }));
     });
@@ -219,8 +227,7 @@ export function runHeroEntrance(): void {
 export function initNavMenus(): () => void {
   if (typeof document === 'undefined') return () => {};
   const bar = document.querySelector<HTMLElement>('.nav');
-  const links = bar?.querySelector<HTMLElement>('.nav__links');
-  if (!links || bar?.dataset.mNav) return () => {};
+  if (!bar?.dataset.mNav) return () => {};
   bar.dataset.mNav = '1';
 
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -325,17 +332,17 @@ export function initNumberCounters(): () => void {
   const els = [...document.querySelectorAll<HTMLElement>('[data-m-count]')].filter(el => !el.__mCount);
   if (!els.length || reduced() || isHeadless()) return () => {};
 
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.__mCount?.hit(); }), { threshold: 0.6 });
-  const ro = new ResizeObserver(es => es.forEach(e => e.target.__mCount?.arm()));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) (e.target as HTMLElement).__mCount?.hit(); }), { threshold: 0.6 });
+  const ro = new ResizeObserver(es => es.forEach(e => (e.target as HTMLElement).__mCount?.arm()));
 
   els.forEach(el => {
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     let node: Node | null = null, p: ReturnType<typeof parseNumber> | null = null;
-    while ((node = walk.nextNode()) && !(p = parse(node.textContent || ''))) { /* next */ }
+    while ((node = walk.nextNode()) && !(p = parseNumber(node.textContent || ''))) { /* next */ }
     if (!node || !p) return;
 
-    const after = node.splitText(p.index);
-    after.splitText(p.raw.length);
+    const after = (node as CharacterData).splitText(p.index);
+    (after as CharacterData).splitText(p.raw.length);
     const span = document.createElement('span');
     span.className = 'm-count__n';
     span.style.display = 'inline-block';
@@ -343,7 +350,7 @@ export function initNumberCounters(): () => void {
     span.textContent = p.raw;
     after.replaceWith(span);
 
-    const ms = +el.dataset.mCount || 1200;
+    const ms = +(el.dataset.mCount || '1200');
     let state: 'wait' | 'armed' | 'run' | 'done' = 'wait';
     let timer: ReturnType<typeof setTimeout> | null = null;
 
@@ -391,7 +398,7 @@ export function initNumberCounters(): () => void {
     el.__mCount = ctl;
   });
 
-  fontsReady().then(() => els.forEach(el => { el.__mCount.arm(); ro.observe(el); io.observe(el); }));
+  fontsReady().then(() => els.forEach(el => { el.__mCount?.arm(); ro.observe(el); io.observe(el); }));
 
   const beforePrint = () => els.forEach(el => el.__mCount?.show());
   window.addEventListener('beforeprint', beforePrint);
@@ -463,7 +470,7 @@ export function initCardLoops(): () => void {
     io.observe(el);
     pauseButton(el);
     hostOf(el).addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') restartLoop(el); });
-    hostOf(el).addEventListener('focusin', e => { if (!e.target.closest('.loop-pause')) restartLoop(el); });
+    hostOf(el).addEventListener('focusin', e => { if (!e.target?.closest('.loop-pause')) restartLoop(el); });
   });
 
   // Global pause button handler

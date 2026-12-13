@@ -1,8 +1,66 @@
 # MINZA Development Status
 
-**Last Updated:** 2026-12-12
+**Last Updated:** 2026-12-13
 **Current Phase:** Phase 2 - Core Infrastructure Complete
 **Overall Progress:** 45% (Core infrastructure complete, frontend and CRUD implementation underway)
+
+---
+
+## Recent Work — UI redesign + learning removal (2026-12-13)
+
+### Decisions made with the user
+- **Package manager:** kept pnpm per AGENTS.md + repo reality. An earlier attempt to migrate to npm was rolled back (`workspace:*` deps + pnpm catalog cannot be installed by npm; migrating would require rewriting all 11 manifests, dropping the catalog, regenerating the lockfile). All verification used `npm`/`pnpm --filter web ...` interchangeably where the lockfile allowed.
+- **Learning removal scope:** web UI + API + DB. Learning pages, routes, sidebar entry, dashboard/CTA copy, marketing copy removed; learning API endpoints, Drizzle schema tables, seed records and DB rows dropped; `learning:*` permissions removed.
+- **Dashboard charts data:** real data aggregated client-side from `/api/v1/orders` (`createdAt` + `totalCents`), grouped by month for the last six months. No fabricated statistics.
+
+### Design system (apps/web/src/styles.css)
+- Added glass surface tokens (`--glass-bg`, `--glass-bg-strong`, `--glass-border`, `--glass-highlight`, `--glass-shadow`, `--glass-blur`) — defined independently for light and dark themes.
+- Added `.glass`, `.glass-panel`, `.glass-sheen` component layers; glass surfaces sample the ambient shell glow.
+- Added `.app-ambient` (two drifting radial glows behind the shell, respects reduced motion) and `.bar-track`/`.bar-fill` CSS-only chart primitives.
+- Added route-level `.m-enter` entrance animation (quiet rise + fade, keyed on `location.pathname`).
+- Extended `.card`/`.m-lift` hover motion; glass cards get hairline borders and low-opacity inset highlights.
+
+### App shell (packages/ui)
+- **Sidebar:** regrouped nav into collapsible sections (Overview / Workspace / Support / Account for clients; Overview / People / Commerce / Platform for admins), glass-panel surface, active-pill left indicator, 44px rows, width published as `--app-sidebar` CSS var when collapsed.
+- **Header:** glass-panel sticky top bar, real notifications panel (per-user `/v1/notifications`, live unread count, mark-all-read), ⌘K command palette with fuzzy-ish page routing, theme toggle, user dropdown, mobile brand link.
+- **App.tsx:** `app-ambient` glow behind shell, route key on `location.pathname` for entrance animation, `useLocation` consumed.
+
+### Page kit (apps/web/src/components/Page.tsx)
+- Rebuilt `Card`/`StatCard`/`Badge`/`EmptyState`/`DataTable` around glass surfaces; `StatCard` gained `icon` + `tone` props; `PageHeader` gained `eyebrow`; tables use `divide-border/50` hairlines.
+
+### New server endpoints (packages/server/src/index.ts)
+- `GET /api/v1/employees` (+ `:id`) — employee rows joined to users (name/email).
+- `GET /api/v1/invoices` — invoice rows joined to clients (company name).
+- `GET /api/v1/notifications` (+ `read-all` + `:id/read`) — per-user notification feed with `unreadCount`.
+- `GET /api/v1/conversations/:id/messages` — message list for a conversation.
+- Removed all learning routes + `learningSchema` import/spread.
+
+### API client (packages/api-client/src/client.ts)
+- Added `api.employees.list/get`, `api.invoices.list`.
+- Removed the entire `learning` block and its type re-exports.
+
+### Shared (packages/shared/src/types.ts)
+- Removed `learning` resource, `learning:*` from permission resources, `learning` from `NotificationType`, and `LearningDifficulty`/`LessonContentType`/`QuizQuestionType`/`ProgressStatus`.
+
+### Web app (apps/web)
+- Removed 4 learning pages (`Learning`, `ModuleOverview`, `LessonView`, `QuizAttempt`), their routes and lazy imports in `App.tsx`, and the `Learning` sidebar item (GraduationCap icon).
+- Rewrote `pages/app/Dashboard.tsx` and `pages/admin/Dashboard.tsx` to render a shared `Overview` component (`apps/web/src/components/Overview.tsx`) with: 5 stat cards, a 6-month revenue AreaChart from real order data, an order-status breakdown, a 6-row recent-orders table (client name, date, total, status badge), and quick actions.
+- Updated dashboard/demo/login/brand/index.html copy to remove cybersecurity-learning references.
+- Regenerated drizzle SQL migration (`0000_dapper_black_crow.sql` — no learning tables); dropped `learning_modules`, `lessons`, `user_progress` from the local dev DB.
+
+### Verification
+- `npm run build:web` (via Turbo): green, 6 tasks, ≈9.3s.
+- `npm run typecheck --workspace @minza/web`: **zero `apps/web/src` errors**; remaining errors are pre-existing in `packages/*` plus pre-existing `motion.ts`/`ResetPassword.tsx`/`VerifyEmail.tsx`.
+- Headless Chrome: dashboard renders in light **and** dark (theme switcher works, no light-coloured blocks in dark), real chart SVG present, 5 stat cards, 6 recent-order rows, grouped glass sidebar, **zero console errors**, no `learning` text anywhere, learning API → 404.
+- Clients table: 30 real rows, no crash. Admin dashboard: glass, chart present, no crash.
+- Login flow end-to-end: superadmin@minza.demo / Demo123! → token → `/app/dashboard`.
+
+### Remaining work (follow-up phases)
+- Module-level redesign for clients/products/orders/tickets/messages/admin detail pages (currently thin CRUD tables).
+- Add breadcrumbs and detail-page layouts.
+- Skeleton states on every data-fetching page.
+- Accessibility audit (WCAG 2.1 AA) and automated tests for theme tokens / shell layout.
+- Final visual review at 1440 / 834 / 390 in both themes.
 
 ---
 
@@ -13,12 +71,12 @@
 | 1 | Research & Architecture | ✅ Complete | 100% | 2026-12-12 | 2026-12-12 |
 | 2 | Database Design & Migrations | 🔄 In Progress | 80% | 2026-12-12 | - |
 | 3 | Authentication & Permissions | ⏳ Pending | 0% | - | - |
-| 4 | Core Frontend & Dashboards | ⏳ Pending | 0% | - | - |
+| 4 | Core Frontend & Dashboards | 🔄 In Progress | 60% | 2026-12-13 | - |
 | 5 | CRM & Order Management | ⏳ Pending | 0% | - | - |
 | 6 | API Key Management | ⏳ Pending | 0% | - | - |
 | 7 | Email & Messaging | ⏳ Pending | 0% | - | - |
 | 8 | Employee Management | ⏳ Pending | 0% | - | - |
-| 9 | Cybersecurity Learning | ⏳ Pending | 0% | - | - |
+| 9 | Cybersecurity Learning | ✅ Removed | 100% | 2026-12-13 | 2026-12-13 |
 | 10 | Android & Windows Packaging | ⏳ Pending | 0% | - | - |
 | 11 | Testing & Security Review | ⏳ Pending | 0% | - | - |
 | 12 | Deployment & Documentation | ⏳ Pending | 0% | - | - |

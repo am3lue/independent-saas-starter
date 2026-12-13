@@ -281,109 +281,28 @@ CREATE TABLE `users` (
 	`deleted_at` integer
 );
 --> statement-breakpoint
-CREATE TABLE `learning_modules` (
+CREATE TABLE `ctf_challenges` (
 	`id` text PRIMARY KEY NOT NULL,
-	`slug` text NOT NULL,
 	`title` text NOT NULL,
-	`description` text,
-	`short_description` text,
-	`category` text,
-	`difficulty` text,
-	`estimated_hours` real,
-	`thumbnail_url` text,
-	`prerequisites` text,
-	`learning_objectives` text,
-	`tags` text,
-	`is_published` integer DEFAULT false,
-	`is_free` integer DEFAULT true,
-	`sort_order` integer DEFAULT 0,
+	`description` text NOT NULL,
+	`category` text NOT NULL,
+	`difficulty` text NOT NULL,
+	`points` integer NOT NULL,
+	`flag_hash` text NOT NULL,
+	`is_active` integer DEFAULT true,
 	`created_at` integer DEFAULT CURRENT_TIMESTAMP,
 	`updated_at` integer DEFAULT CURRENT_TIMESTAMP
 );
 --> statement-breakpoint
-CREATE TABLE `lessons` (
-	`id` text PRIMARY KEY NOT NULL,
-	`module_id` text NOT NULL,
-	`slug` text NOT NULL,
-	`title` text NOT NULL,
-	`description` text,
-	`content` text,
-	`content_type` text DEFAULT 'markdown',
-	`video_url` text,
-	`video_duration_seconds` integer,
-	`lab_config` text,
-	`sort_order` integer DEFAULT 0,
-	`is_published` integer DEFAULT false,
-	`is_free_preview` integer DEFAULT false,
-	`estimated_minutes` integer,
-	`created_at` integer DEFAULT CURRENT_TIMESTAMP,
-	`updated_at` integer DEFAULT CURRENT_TIMESTAMP,
-	FOREIGN KEY (`module_id`) REFERENCES `learning_modules`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-CREATE TABLE `quiz_attempts` (
-	`id` text PRIMARY KEY NOT NULL,
-	`quiz_id` text NOT NULL,
-	`user_id` text NOT NULL,
-	`answers` text NOT NULL,
-	`score` integer NOT NULL,
-	`passed` integer NOT NULL,
-	`time_spent_seconds` integer,
-	`started_at` integer DEFAULT CURRENT_TIMESTAMP,
-	`completed_at` integer,
-	FOREIGN KEY (`quiz_id`) REFERENCES `quizzes`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-CREATE TABLE `quiz_questions` (
-	`id` text PRIMARY KEY NOT NULL,
-	`quiz_id` text NOT NULL,
-	`type` text NOT NULL,
-	`question` text NOT NULL,
-	`explanation` text,
-	`options` text,
-	`correct_answer` text NOT NULL,
-	`points` integer DEFAULT 1,
-	`sort_order` integer DEFAULT 0,
-	`created_at` integer DEFAULT CURRENT_TIMESTAMP,
-	FOREIGN KEY (`quiz_id`) REFERENCES `quizzes`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-CREATE TABLE `quizzes` (
-	`id` text PRIMARY KEY NOT NULL,
-	`lesson_id` text,
-	`module_id` text,
-	`title` text NOT NULL,
-	`description` text,
-	`passing_score` integer DEFAULT 70,
-	`time_limit_minutes` integer,
-	`max_attempts` integer DEFAULT 3,
-	`shuffle_questions` integer DEFAULT true,
-	`show_correct_answers` integer DEFAULT true,
-	`is_published` integer DEFAULT false,
-	`created_at` integer DEFAULT CURRENT_TIMESTAMP,
-	`updated_at` integer DEFAULT CURRENT_TIMESTAMP,
-	FOREIGN KEY (`lesson_id`) REFERENCES `lessons`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`module_id`) REFERENCES `learning_modules`(`id`) ON UPDATE no action ON DELETE cascade
-);
---> statement-breakpoint
-CREATE TABLE `user_progress` (
+CREATE TABLE `ctf_solves` (
 	`id` text PRIMARY KEY NOT NULL,
 	`user_id` text NOT NULL,
-	`module_id` text,
-	`lesson_id` text,
-	`quiz_id` text,
-	`status` text DEFAULT 'not_started',
-	`score` integer,
-	`time_spent_seconds` integer DEFAULT 0,
-	`attempts` integer DEFAULT 0,
-	`completed_at` integer,
-	`created_at` integer DEFAULT CURRENT_TIMESTAMP,
-	`updated_at` integer DEFAULT CURRENT_TIMESTAMP,
+	`challenge_id` text NOT NULL,
+	`submitted_flag` text NOT NULL,
+	`points_earned` integer NOT NULL,
+	`solved_at` integer DEFAULT CURRENT_TIMESTAMP,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`module_id`) REFERENCES `learning_modules`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`lesson_id`) REFERENCES `lessons`(`id`) ON UPDATE no action ON DELETE cascade,
-	FOREIGN KEY (`quiz_id`) REFERENCES `quizzes`(`id`) ON UPDATE no action ON DELETE cascade
+	FOREIGN KEY (`challenge_id`) REFERENCES `ctf_challenges`(`id`) ON UPDATE no action ON DELETE cascade
 );
 --> statement-breakpoint
 CREATE TABLE `conversation_participants` (
@@ -539,20 +458,12 @@ CREATE INDEX `idx_user_roles_role_id` ON `user_roles` (`role_id`);--> statement-
 CREATE UNIQUE INDEX `users_email_unique` ON `users` (`email`);--> statement-breakpoint
 CREATE UNIQUE INDEX `idx_users_email` ON `users` (`email`);--> statement-breakpoint
 CREATE INDEX `idx_users_status` ON `users` (`status`);--> statement-breakpoint
-CREATE UNIQUE INDEX `learning_modules_slug_unique` ON `learning_modules` (`slug`);--> statement-breakpoint
-CREATE INDEX `idx_learning_modules_category` ON `learning_modules` (`category`);--> statement-breakpoint
-CREATE INDEX `idx_learning_modules_difficulty` ON `learning_modules` (`difficulty`);--> statement-breakpoint
-CREATE INDEX `idx_learning_modules_is_published` ON `learning_modules` (`is_published`);--> statement-breakpoint
-CREATE INDEX `idx_lessons_module_id` ON `lessons` (`module_id`);--> statement-breakpoint
-CREATE INDEX `idx_lessons_is_published` ON `lessons` (`is_published`);--> statement-breakpoint
-CREATE UNIQUE INDEX `idx_lessons_module_slug` ON `lessons` (`module_id`,`slug`);--> statement-breakpoint
-CREATE INDEX `idx_quiz_attempts_user_id` ON `quiz_attempts` (`user_id`);--> statement-breakpoint
-CREATE INDEX `idx_quiz_attempts_quiz_id` ON `quiz_attempts` (`quiz_id`);--> statement-breakpoint
-CREATE INDEX `idx_quiz_questions_quiz_id` ON `quiz_questions` (`quiz_id`);--> statement-breakpoint
-CREATE INDEX `idx_user_progress_user_id` ON `user_progress` (`user_id`);--> statement-breakpoint
-CREATE INDEX `idx_user_progress_module_id` ON `user_progress` (`module_id`);--> statement-breakpoint
-CREATE INDEX `idx_user_progress_status` ON `user_progress` (`status`);--> statement-breakpoint
-CREATE UNIQUE INDEX `idx_user_progress_unique` ON `user_progress` (`user_id`,`module_id`,`lesson_id`,`quiz_id`);--> statement-breakpoint
+CREATE INDEX `idx_ctf_challenges_category` ON `ctf_challenges` (`category`);--> statement-breakpoint
+CREATE INDEX `idx_ctf_challenges_difficulty` ON `ctf_challenges` (`difficulty`);--> statement-breakpoint
+CREATE INDEX `idx_ctf_challenges_is_active` ON `ctf_challenges` (`is_active`);--> statement-breakpoint
+CREATE INDEX `idx_ctf_solves_user_id` ON `ctf_solves` (`user_id`);--> statement-breakpoint
+CREATE INDEX `idx_ctf_solves_challenge_id` ON `ctf_solves` (`challenge_id`);--> statement-breakpoint
+CREATE UNIQUE INDEX `idx_ctf_solves_user_challenge_unique` ON `ctf_solves` (`user_id`,`challenge_id`);--> statement-breakpoint
 CREATE INDEX `idx_conversation_participants_user_id` ON `conversation_participants` (`user_id`);--> statement-breakpoint
 CREATE INDEX `idx_email_logs_to_email` ON `email_logs` (`to_email`);--> statement-breakpoint
 CREATE INDEX `idx_email_logs_status` ON `email_logs` (`status`);--> statement-breakpoint

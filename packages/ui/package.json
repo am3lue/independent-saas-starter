@@ -5,7 +5,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "echo \"source package consumed as TypeScript — no emit required\"",
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -36,8 +36,8 @@
     "@radix-ui/react-progress": "^1.0.3",
     "@radix-ui/react-alert-dialog": "^1.0.5",
     "react-router-dom": "^6.22.0",
-    "@minza/shared": "workspace:*",
-    "@minza/auth": "workspace:*"
+    "@minza/shared": "*",
+    "@minza/auth": "*"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",

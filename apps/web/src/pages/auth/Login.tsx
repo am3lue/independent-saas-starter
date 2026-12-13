@@ -4,6 +4,7 @@ import { useAuth } from '@minza/auth';
 import { Input } from '@minza/ui/primitives/Input';
 import { Button } from '@minza/ui/primitives/Button';
 import { Card } from '../../components/Page';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export function Login() {
   const { login } = useAuth();
@@ -29,6 +30,7 @@ export function Login() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4">
+      <ThemeToggle className="fixed right-4 top-4 z-50" />
       <Card className="w-full max-w-md shadow-xl">
         <div className="text-center mb-6">
           <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary mx-auto mb-4">
@@ -37,7 +39,7 @@ export function Login() {
             </svg>
           </div>
           <h1 className="text-2xl font-bold text-foreground">Sign in to MINZA</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Cybersecurity learning and business management</p>
+          <p className="mt-1 text-sm text-muted-foreground">Clients, commerce and support in one calm workspace</p>
         </div>
 
         {error && (

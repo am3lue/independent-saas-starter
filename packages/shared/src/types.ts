@@ -23,10 +23,62 @@ export type PermissionResource =
   | 'notifications' 
   | 'email' 
   | 'tickets' 
-  | 'learning' 
   | 'audit_logs' 
   | 'settings' 
-  | 'analytics';
+  | 'analytics'
+  | 'ctf';
+
+export type CtfDifficulty = 'easy' | 'medium' | 'hard' | 'critical';
+
+export interface CtfChallenge {
+  id: string;
+  title: string;
+  description: string;
+  category: string;
+  difficulty: CtfDifficulty;
+  points: number;
+  isActive: boolean;
+  createdAt: string | number | Date;
+  updatedAt: string | number | Date;
+}
+
+export interface CtfSolve {
+  id: string;
+  userId: string;
+  challengeId: string;
+  submittedFlag: string;
+  pointsEarned: number;
+  solvedAt: string | number | Date;
+}
+
+export interface CtfChallengeWithSolve extends CtfChallenge {
+  solved: boolean;
+  solvedAt?: string | number | Date;
+  pointsEarned?: number;
+}
+
+export interface CtfSubmitResult {
+  success: boolean;
+  message: string;
+  pointsEarned?: number;
+  alreadySolved?: boolean;
+}
+
+export interface CtfLeaderboardEntry {
+  userId: string;
+  userName: string;
+  userEmail: string;
+  totalPoints: number;
+  solvesCount: number;
+  lastSolveAt?: string | number | Date;
+}
+
+export interface CtfStats {
+  totalChallenges: number;
+  totalSolved: number;
+  totalPoints: number;
+  completionPercent: number;
+}
 
 export type UserStatus = 'active' | 'suspended' | 'pending' | 'deleted';
 export type ClientStatus = 'active' | 'suspended' | 'pending' | 'archived';
@@ -38,14 +90,10 @@ export type ProductStatus = 'draft' | 'active' | 'archived' | 'discontinued';
 export type ProductType = 'product' | 'service' | 'digital' | 'subscription';
 export type ConversationType = 'direct' | 'group' | 'support' | 'announcement';
 export type MessageContentType = 'text' | 'html' | 'markdown' | 'system';
-export type NotificationType = 'message' | 'order' | 'ticket' | 'system' | 'security' | 'welcome' | 'learning';
+export type NotificationType = 'message' | 'order' | 'ticket' | 'system' | 'security' | 'welcome';
 export type TicketStatus = 'open' | 'in_progress' | 'waiting_client' | 'resolved' | 'closed';
 export type TicketPriority = 'low' | 'normal' | 'high' | 'urgent';
 export type EmailStatus = 'queued' | 'sent' | 'delivered' | 'bounced' | 'failed' | 'opened' | 'clicked';
-export type LearningDifficulty = 'beginner' | 'intermediate' | 'advanced';
-export type LessonContentType = 'markdown' | 'html';
-export type QuizQuestionType = 'single_choice' | 'multiple_choice' | 'true_false' | 'fill_blank' | 'code';
-export type ProgressStatus = 'not_started' | 'in_progress' | 'completed' | 'failed';
 export type SessionType = 'access' | 'refresh';
 
 export interface PaginatedResponse<T> {

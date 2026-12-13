@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@minza/auth';
 import { Input } from '@minza/ui/primitives/Input';
 import { Button } from '@minza/ui/primitives/Button';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 export function Register() {
   const { register } = useAuth();
@@ -30,6 +31,7 @@ export function Register() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-8">
+      <ThemeToggle className="fixed right-4 top-4 z-50" />
       <div className="w-full max-w-md space-y-6 rounded-lg border border-border bg-card p-6 shadow-xl">
         <h1 className="text-center text-2xl font-bold text-foreground">Create your account</h1>
 

@@ -1,20 +1,14 @@
-import { hash, verify, Options } from '@node-rs/argon2';
+import bcrypt from 'bcryptjs';
 
-const ARGON2_OPTIONS: Options = {
-  memoryCost: 19456, // 64 MB
-  timeCost: 3,
-  parallelism: 4,
-  type: 'argon2id',
-  outputLen: 32,
-};
+const BCRYPT_ROUNDS = 12;
 
 export async function hashPassword(password: string): Promise<string> {
-  return hash(password, ARGON2_OPTIONS);
+  return bcrypt.hash(password, BCRYPT_ROUNDS);
 }
 
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
   try {
-    return await verify(hash, password, ARGON2_OPTIONS);
+    return await bcrypt.compare(password, hash);
   } catch {
     return false;
   }

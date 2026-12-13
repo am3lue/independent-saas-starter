@@ -6,7 +6,7 @@
   "types": "./src/index.ts",
   "scripts": {
     "dev": "tsx watch src/cli.ts",
-    "build": "tsc",
+    "build": "echo \"source package consumed as TypeScript — no emit required\"",
     "db:generate": "drizzle-kit generate:sqlite",
     "db:migrate": "tsx src/migrate.ts",
     "db:migrate:test": "tsx src/migrate.ts --test",
@@ -23,8 +23,8 @@
     "zod": "^3.22.0"
   },
   "devDependencies": {
-    "@minza/config": "workspace:*",
-    "@minza/security": "workspace:*",
+    "@minza/config": "*",
+    "@minza/security": "*",
     "@types/node": "^20.11.0",
     "drizzle-kit": "^0.20.0",
     "tsx": "^4.7.0",

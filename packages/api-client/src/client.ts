@@ -183,6 +183,24 @@ export const api = {
       fetchApi(`/v1/users/${userId}/roles/${roleId}`, { method: 'DELETE' }),
   },
 
+  // Employees (Admin)
+  employees: {
+    list: () =>
+      fetchApi<unknown[]>(`/v1/employees`),
+
+    get: (id: string) =>
+      fetchApi<unknown>(`/v1/employees/${id}`),
+  },
+
+  // Invoices (Admin read)
+  invoices: {
+    list: (params?: { status?: string; limit?: number }) => {
+      const searchParams = new URLSearchParams();
+      if (params) Object.entries(params).forEach(([k, v]) => v !== undefined && searchParams.set(k, String(v)));
+      return fetchApi<Invoice[]>(`/v1/invoices?${searchParams}`);
+    },
+  },
+
   // Roles & Permissions
   roles: {
     list: () =>
@@ -434,6 +452,30 @@ export const api = {
       fetchApi(`/v1/notifications/read-all`, { method: 'PUT' }),
   },
 
+  // CTF
+  ctf: {
+    getChallenges: () =>
+      fetchApi<{ success: boolean; data?: CtfChallenge[] }>('/v1/ctf/challenges'),
+
+    submitFlag: (challengeId: string, flag: string) =>
+      fetchApi<CtfSubmitResult>(
+        `/v1/ctf/challenges/${challengeId}/submit`,
+        { method: 'POST', body: JSON.stringify({ flag }) },
+      ),
+
+    getSolves: () =>
+      fetchApi<{ success: boolean; data?: CtfSolve[] }>('/v1/ctf/solves'),
+
+    getStats: () =>
+      fetchApi<CtfStats>('/v1/ctf/stats'),
+
+    getLeaderboard: () =>
+      fetchApi<{ success: boolean; data?: CtfLeaderboardEntry[] }>('/v1/ctf/leaderboard'),
+
+    getRecent: () =>
+      fetchApi<{ success: boolean; data?: CtfSolve[] }>('/v1/ctf/recent'),
+  },
+
   // Email
   email: {
     send: (data: { to: string; template: string; data: Record<string, unknown> }) =>
@@ -480,36 +522,6 @@ export const api = {
     
     addMessage: (id: string, data: { content: string; isInternal?: boolean }) =>
       fetchApi(`/v1/tickets/${id}/messages`, { method: 'POST', body: JSON.stringify(data) }),
-  },
-
-  // Learning
-  learning: {
-    getModules: (params?: { category?: string; difficulty?: string; published?: boolean }) => {
-      const searchParams = new URLSearchParams();
-      if (params) Object.entries(params).forEach(([k, v]) => v !== undefined && searchParams.set(k, String(v)));
-      return fetchApi<LearningModule[]>(`/v1/learning/modules?${searchParams}`);
-    },
-    
-    getModule: (id: string) =>
-      fetchApi<LearningModule>(`/v1/learning/modules/${id}`),
-    
-    getLessons: (moduleId: string) =>
-      fetchApi<Lesson[]>(`/v1/learning/modules/${moduleId}/lessons`),
-    
-    getLesson: (id: string) =>
-      fetchApi<Lesson>(`/v1/learning/lessons/${id}`),
-    
-    getQuiz: (id: string) =>
-      fetchApi<Quiz>(`/v1/learning/quizzes/${id}`),
-    
-    attemptQuiz: (id: string, answers: Record<string, unknown>) =>
-      fetchApi<QuizAttemptResult>(`/v1/learning/quizzes/${id}/attempt`, { method: 'POST', body: JSON.stringify({ answers }) }),
-    
-    getProgress: () =>
-      fetchApi<UserProgress[]>('/v1/learning/progress'),
-    
-    getModuleProgress: (moduleId: string) =>
-      fetchApi<UserProgress>(`/v1/learning/progress/${moduleId}`),
   },
 
   // Dashboard & Analytics
@@ -576,11 +588,6 @@ import type {
   EmailLog,
   SupportTicket,
   TicketStatus,
-  LearningModule,
-  Lesson,
-  Quiz,
-  QuizAttemptResult,
-  UserProgress,
   DashboardStats,
   TimeSeriesPoint,
   ChartDataPoint,
@@ -596,4 +603,9 @@ import type {
   SendMessageData,
   CreateTicketData,
   Session,
+  CtfChallenge,
+  CtfSolve,
+  CtfSubmitResult,
+  CtfStats,
+  CtfLeaderboardEntry,
 } from '@minza/shared';

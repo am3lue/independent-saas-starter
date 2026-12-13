@@ -5,7 +5,7 @@
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "echo \"source package consumed as TypeScript — no emit required\"",
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
@@ -13,9 +13,9 @@
   "dependencies": {
     "react": "^18.2.0",
     "zustand": "^4.5.0",
-    "@minza/shared": "workspace:*",
-    "@minza/api-client": "workspace:*",
-    "@minza/config": "workspace:*"
+    "@minza/shared": "*",
+    "@minza/api-client": "*",
+    "@minza/config": "*"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",
