@@ -744,6 +744,7 @@ export const appReady = initializeJwtKeys().catch((err) => {
             flagHash: ctfSchema.ctfChallenges.flagHash,
             points: ctfSchema.ctfChallenges.points,
             title: ctfSchema.ctfChallenges.title,
+            isActive: ctfSchema.ctfChallenges.isActive,
           })
           .from(ctfSchema.ctfChallenges)
           .where(eq(ctfSchema.ctfChallenges.id, challengeId));

@@ -49,6 +49,10 @@ export interface CtfSolve {
   submittedFlag: string;
   pointsEarned: number;
   solvedAt: string | number | Date;
+  challengeTitle?: string;
+  challengeCategory?: string;
+  challengeDifficulty?: string;
+  userEmail?: string;
 }
 
 export interface CtfChallengeWithSolve extends CtfChallenge {

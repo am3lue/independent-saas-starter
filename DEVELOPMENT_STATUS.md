@@ -55,6 +55,15 @@
 - Clients table: 30 real rows, no crash. Admin dashboard: glass, chart present, no crash.
 - Login flow end-to-end: superadmin@minza.demo / Demo123! → token → `/app/dashboard`.
 
+### CTF Flag Submission Interface (complete)
+- **Database** (`packages/database/src/schema/ctf.ts`): `ctf_challenges` table (title, description, category, difficulty, points, flagHash SHA-256, isActive) and `ctf_solves` table (userId, challengeId, submittedFlag, pointsEarned, solvedAt, unique user+challenge constraint). Migration `0000_fine_justice.sql` generated. Local dev DB populated with 6 challenges + `ctf:*` permissions granted to super_admin.
+- **Server** (`packages/server/src/index.ts`): `GET /api/v1/ctf/challenges` (never exposes flagHash), `POST /api/v1/ctf/challenges/:id/submit` (server-side SHA-256 flag verification, records solve), `GET /api/v1/ctf/solves`, `GET /api/v1/ctf/stats`, `GET /api/v1/ctf/leaderboard`, `GET /api/v1/ctf/recent`. All require auth; `ctf:read` for listing.
+- **API client** (`packages/api-client/src/client.ts`): `api.ctf` namespace with `getChallenges`, `submitFlag`, `getSolves`, `getStats`, `getLeaderboard`, `getRecent`.
+- **Shared types** (`packages/shared/src/types.ts`): `CtfDifficulty`, `CtfChallenge`, `CtfSolve`, `CtfChallengeWithSolve`, `CtfSubmitResult`, `CtfLeaderboardEntry`, `CtfStats`; `ctf` added to `PermissionResource`.
+- **Web app** (`apps/web/src/pages/app/Ctf.tsx`): terminal-inspired CTF page with stat cards (total points, solved, available, completion %), 6-challenge table with category/difficulty/status, flag submission terminal (monospace input, server-verified, success/error feedback), discovered flags panel, progress bar, top-5 leaderboard, recent discoveries feed. `terminal-surface`/`.terminal-cursor`/`.terminal-badge` glassmorphism CSS added to `styles.css`.
+- **Routing & nav**: `/app/ctf` route added to `App.tsx`; `CTF Challenges` item added to client and admin sidebar navigation (Terminal icon, Security/Platform groups).
+- **Verified** (headless Chrome): loads in light and dark themes, mobile and desktop; correct/incorrect/already-solved flag flows all return proper server-side feedback; zero console errors; no flags or hashes exposed client-side; no learning text anywhere.
+
 ### Remaining work (follow-up phases)
 - Module-level redesign for clients/products/orders/tickets/messages/admin detail pages (currently thin CRUD tables).
 - Add breadcrumbs and detail-page layouts.

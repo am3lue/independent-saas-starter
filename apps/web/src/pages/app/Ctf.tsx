@@ -1,10 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { api } from '@minza/api-client';
 import { Button } from '@minza/ui/primitives/Button';
-import { Card, Badge, PageHeader, StatCard, EmptyState, ErrorNote, SuccessNote } from '../../components/Page';
+import { Card, PageHeader, StatCard, EmptyState, ErrorNote, SuccessNote } from '../../components/Page';
 import { Shield, Terminal, Medal, Clock, Activity, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { cn } from '@minza/shared';
 
@@ -31,6 +30,7 @@ interface CtfSolve {
   challengeTitle?: string;
   challengeCategory?: string;
   challengeDifficulty?: string;
+  userEmail?: string;
 }
 
 interface CtfLeaderboardEntry {
@@ -71,14 +71,14 @@ export function CtfPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setMessage(null);
     try {
-      const [challengesRes, solvesRes, statsRes, leaderboardRes, recentRes] = await Promise.all([
-        api.ctf.getChallenges(),
-        api.ctf.getSolves(),
-        api.ctf.getStats(),
-        api.ctf.getLeaderboard(),
-        api.ctf.getRecent(),
-      ]);
+      // Load each endpoint independently so one failure doesn't break the rest
+      const challengesRes = await api.ctf.getChallenges().catch(() => ({ data: [] as CtfChallenge[] }));
+      const solvesRes = await api.ctf.getSolves().catch(() => ({ data: [] as CtfSolve[] }));
+      const statsRes = await api.ctf.getStats().catch(() => ({} as CtfStats));
+      const leaderboardRes = await api.ctf.getLeaderboard().catch(() => ({ data: [] as CtfLeaderboardEntry[] }));
+      const recentRes = await api.ctf.getRecent().catch(() => ({ data: [] as CtfSolve[] }));
 
       const challengeData = (challengesRes as unknown as { data?: CtfChallenge[] }).data ?? [];
       const solveData = (solvesRes as unknown as { data?: CtfSolve[] }).data ?? [];
@@ -138,14 +138,30 @@ export function CtfPage() {
     }
   };
 
-  const difficultyBadge = (difficulty: string) => {
+  const difficultyBadge = (difficulty: 'easy' | 'medium' | 'hard' | 'critical') => {
     const s = DIFFICULTY_STYLES[difficulty] || DIFFICULTY_STYLES.medium;
+    const toneClass = {
+      default: 'bg-muted text-muted-foreground',
+      success: 'bg-success/10 text-success dark:bg-success/20',
+      warning: 'bg-warning/10 text-warning dark:bg-warning/20',
+      danger: 'bg-destructive/10 text-destructive dark:bg-destructive/20',
+      info: 'bg-info/10 text-info dark:bg-info/20',
+    }[s.tone];
     return (
-      <Badge tone={s.tone} className="terminal-badge">
+      <span
+        className={cn(
+          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold capitalize leading-none',
+          toneClass,
+          'terminal-badge',
+        )}
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
         {s.label}
-      </Badge>
+      </span>
     );
   };
+
+  if (loading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px]">
         <div className="terminal-cursor block">_</div>
@@ -265,9 +281,15 @@ export function CtfPage() {
                         </td>
                         <td className="px-4 py-3 text-right">
                           {challenge.solved ? (
-                            <Badge tone="success" className="text-xs">Solved</Badge>
+                            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold capitalize leading-none bg-success/10 text-success dark:bg-success/20">
+                              <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
+                              Solved
+                            </span>
                           ) : (
-                            <Badge tone="default" className="text-xs">Open</Badge>
+                            <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.6875rem] font-semibold capitalize leading-none bg-muted text-muted-foreground">
+                              <span className="h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
+                              Open
+                            </span>
                           )}
                         </td>
                         <td className="px-4 py-3 text-right">
@@ -498,7 +520,7 @@ export function CtfPage() {
                       <div className="h-2 w-2 rounded-full bg-primary shrink-0" />
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-mono text-foreground truncate">
-                          {solve.userEmail.split('@')[0]} solved <span className="text-primary font-medium">{solve.challengeTitle}</span>
+                          {solve.userEmail?.split('@')[0] ?? 'Unknown'} solved <span className="text-primary font-medium">{solve.challengeTitle}</span>
                         </p>
                         <p className="text-[0.625rem] text-muted-foreground truncate">
                           {new Date(solve.solvedAt).toLocaleString()}
