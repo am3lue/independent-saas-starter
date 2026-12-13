@@ -1,4 +1,8 @@
-export * from './core';
-export * from './commerce';
-export * from './api-keys';
-export * from './messaging';
+module.exports = {
+  ...require('./core'),
+  ...require('./commerce'),
+  ...require('./api-keys'),
+  ...require('./messaging'),
+  ...require('./learning'),
+  ...require('./ctf'),
+};
